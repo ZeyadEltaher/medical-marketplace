@@ -2,6 +2,7 @@
 using Medical.BLL.Services;
 using Medical.PL.ViewModels.Account;
 using Medical.PL.Attributes;
+using Medical.PL.Mappers;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -78,7 +79,7 @@ namespace Medical.PL.Controllers
                 return View("Register", model);
             }
 
-            RegisterResult registerResult = await _accountServices.RegisterAsync(model, cancellationToken);
+            RegisterResult registerResult = await _accountServices.RegisterAsync(model.ToDto(), cancellationToken);
 
             if (!registerResult.IsSuccess)
             {
@@ -179,7 +180,7 @@ namespace Medical.PL.Controllers
                 return View("Login", model);
             }
 
-            LoginResult loginResult = await _accountServices.LoginAsync(model);
+            LoginResult loginResult = await _accountServices.LoginAsync(model.ToDto());
 
             if (!loginResult.IsSuccess)
             {
@@ -262,7 +263,7 @@ namespace Medical.PL.Controllers
                 return View("AddPassword", model);
             }
 
-            IdentityResult result = await _accountServices.AddPasswordAsync(userId, model);
+            IdentityResult result = await _accountServices.AddPasswordAsync(userId, model.ToDto());
 
             if (!result.Succeeded)
             {
@@ -306,7 +307,7 @@ namespace Medical.PL.Controllers
                 return View("ChangePassword", model);
             }
 
-            ChangePasswordResult result = await _accountServices.ChangePasswordAsync(id, model);
+            ChangePasswordResult result = await _accountServices.ChangePasswordAsync(id, model.ToDto());
 
             if (!result.IsSuccess)
             {
