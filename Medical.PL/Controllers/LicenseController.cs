@@ -52,7 +52,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Details", "License", new {licenseId});
             }
 
-            LicenseDetailsViewModel model = result.Model.ToViewModel();
+            LicenseDetailsViewModel model = result.Model!.ToViewModel();
             return View("Details", model);
         }
 

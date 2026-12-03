@@ -33,6 +33,16 @@ public static class LicenseMapper
         LicenseStatus = model.LicenseStatus, ProductNames = model.ProductNames
     };
 
+    public static LicenseCreateViewModel ToViewModel(this LicenseCreateDto dto) => new()
+    {
+        ModelId = dto.ModelId, LicenseCategory = dto.LicenseCategory, TradeName = dto.TradeName,
+        ProductName = dto.ProductName, ActiveIngredients = dto.ActiveIngredients, DosageForm = dto.DosageForm,
+        RegistrationNumber = dto.RegistrationNumber, IssueDate = dto.IssueDate, ExpiryDate = dto.ExpiryDate,
+        CurrentOwnerCompany = dto.CurrentOwnerCompany, AskingPrice = dto.AskingPrice,
+        LicenseDocument = dto.LicenseDocument, CachedDocumentFileName = dto.CachedDocumentFileName,
+        ProductsNames = dto.ProductsNames
+    };
+
     public static LicenseListViewModel ToViewModel(this LicenseListDto dto) => new()
     {
         Id = dto.Id, LicenseCategory = dto.LicenseCategory, TradeName = dto.TradeName, ProductName = dto.ProductName,
