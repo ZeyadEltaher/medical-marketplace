@@ -51,6 +51,17 @@ namespace Medical.PL.Controllers
         }
 
         [HttpGet]
+        [Route("licenses/search")]
+        public async Task<IActionResult> SearchLicenses([FromQuery] LicenseSearchRequestDto request, CancellationToken cancellationToken)
+        {
+            var result = await _adminSearchServices.SearchAsync(request, cancellationToken);
+            if (!result.IsCompleted)
+                return Problem(result.ErrorMessage, statusCode: StatusCodes.Status500InternalServerError);
+
+            return Json(result.Data);
+        }
+
+        [HttpGet]
         [Route("users/{userId}")]
         public async Task<IActionResult> ViewUser(string userId) 
         {
