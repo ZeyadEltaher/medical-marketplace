@@ -6,7 +6,7 @@ namespace Medical.BLL.Services
 {
     public interface IUserRequestServices
     {
-        Task<List<RequestListDto>> ListReceivedRequestsAsync(string userId, RequestStatus? status = null);
+        Task<Result<List<RequestListDto>>> ListReceivedRequestsAsync(string userId, RequestStatus? status = null);
         Task<List<RequestListDto>> ListSentRequestsAsync(string userId, RequestStatus? status = null);
         Task<Result<RequestDetailsDto>> ViewRequestAsync(string requestId, string userId);
         Task<Result> SendRequestAsync(string licenseId, string userId, CancellationToken cancellationToken);

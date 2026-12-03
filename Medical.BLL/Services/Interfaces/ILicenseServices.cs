@@ -9,9 +9,9 @@ public interface ILicenseServices
     Task<Result> RefreshCachedLicenseExpiryAsync(LicenseCreateDto model);
     Task<Result> CacheLicenseAsync(LicenseCreateDto model, string path);
     Task<Result<LicenseCreateDto>> RestoreLicenseAsync(string modelId);
-    Task<List<string>> GetProductNamesAsync();
-    Task<LicenseOwnerDto> GetLicenseOwnerAsync(string userName);
-    Task<List<LicenseListDto>> GetAllAsync();
+    Task<Result<List<string>>> GetProductNamesAsync();
+    Task<Result<LicenseOwnerDto>> GetLicenseOwnerAsync(string userName);
+    Task<Result<List<LicenseListDto>>> GetAllAsync();
     Task<List<LicenseListDto>> GetPendingLicensesAsync();
     Task<List<LicenseListDto>> GetApprovedLicensesAsync();
     Task<List<LicenseListDto>> GetRejectedLicensesAsync();
