@@ -52,7 +52,7 @@ namespace Medical.BLL.Services
                 RequestListDto model = request.ToRequestListDto();
                 models.Add(model);
             }
-            return models;
+            return Result<List<RequestListDto>>.Success(models);
         }
 
         public async Task<Result<RequestDetailsDto>> ViewRequestAsync(string requestId, string userId)

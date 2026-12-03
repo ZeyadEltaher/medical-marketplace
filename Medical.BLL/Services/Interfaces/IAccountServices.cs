@@ -9,7 +9,7 @@ namespace Medical.BLL.Services
 {
     public interface IAccountServices
     {
-        Task<Result<RegisterDto>> RegisterAsync(RegisterDto model, CancellationToken cancellationToken);
+        Task<Result<RegisterResultDto>> RegisterAsync(RegisterDto model, CancellationToken cancellationToken);
         Task<Result> ConfirmEmailAsync(string userId, string token);
         Task<Result> LoginAsync(LoginDto model);
         Task<Result<ExternalLoginDto>> ExternalLoginAsync(string provider, string redirectUrl);
