@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Mail;
 using Medical.BLL.Results;
-using Medical.BLL.Services;
+using Medical.BLL.Infrastructure.Email;
 
 namespace Medical.PL.Infrastructure.Email;
 
