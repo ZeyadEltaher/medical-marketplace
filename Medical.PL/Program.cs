@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Medical.PL.Options;
 using Medical.PL.Middlewares;
 using Medical.PL.Infrastructure.Files;
+using Medical.PL.Infrastructure.Email;
 using Medical.BLL.Infrastructure.Files;
 using Medical.DAL.Context;
 using Medical.DAL.Identity;
@@ -126,7 +127,7 @@ builder.Services.AddScoped<ILicenseRepository, LicenseRepository>();
 builder.Services.AddScoped<IUserProfileRepository, UserProfileRepository>();
 builder.Services.AddScoped<ILicenseTransferRequestRepository, LicenseTransferRequestRepository>();
 
-builder.Services.AddScoped<IEmailServices, EmailServices>();
+builder.Services.AddScoped<IEmailServices, SmtpEmailServices>();
 builder.Services.AddScoped<IAccountServices, AccountServices>();
 builder.Services.AddScoped<ILicenseServices, LicenseServices>();
 builder.Services.AddScoped<IUserProfileServices, UserProfileServices>();
