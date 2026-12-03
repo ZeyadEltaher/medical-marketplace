@@ -13,37 +13,37 @@ public partial class AddLicenseFullTextSearch : Migration
                 THROW 51000, 'SQL Server Full-Text Search is required by the Medical Search Engine.', 1;
 
             IF NOT EXISTS (SELECT 1 FROM sys.fulltext_catalogs WHERE name = N'MedicalSearchCatalog')
-                CREATE FULLTEXT CATALOG MedicalSearchCatalog AS DEFAULT;
+                CREATE FULLTEXT CATALOG MedicalSearchCatalog;
 
             CREATE FULLTEXT INDEX ON dbo.Licenses
             (
-                TradeName LANGUAGE 1033,
-                ActiveIngredients LANGUAGE 1033,
-                DosageForm LANGUAGE 1033,
-                RegistrationNumber LANGUAGE 1033,
-                CurrentOwnerCompany LANGUAGE 1033
+                TradeName LANGUAGE 0,
+                ActiveIngredients LANGUAGE 0,
+                DosageForm LANGUAGE 0,
+                RegistrationNumber LANGUAGE 0,
+                CurrentOwnerCompany LANGUAGE 0
             )
             KEY INDEX PK_Licenses ON MedicalSearchCatalog WITH CHANGE_TRACKING AUTO;
 
             CREATE FULLTEXT INDEX ON dbo.Products
             (
-                Name LANGUAGE 1033,
-                Describtion LANGUAGE 1033
+                Name LANGUAGE 0,
+                Describtion LANGUAGE 0
             )
             KEY INDEX PK_Products ON MedicalSearchCatalog WITH CHANGE_TRACKING AUTO;
 
             CREATE FULLTEXT INDEX ON dbo.AspNetUsers
             (
-                UserName LANGUAGE 1033,
-                Email LANGUAGE 1033,
-                PhoneNumber LANGUAGE 1033
+                UserName LANGUAGE 0,
+                Email LANGUAGE 0,
+                PhoneNumber LANGUAGE 0
             )
             KEY INDEX PK_AspNetUsers ON MedicalSearchCatalog WITH CHANGE_TRACKING AUTO;
 
             CREATE FULLTEXT INDEX ON dbo.UserProfiles
             (
-                FirstName LANGUAGE 1033,
-                LastName LANGUAGE 1033
+                FirstName LANGUAGE 0,
+                LastName LANGUAGE 0
             )
             KEY INDEX PK_UserProfiles ON MedicalSearchCatalog WITH CHANGE_TRACKING AUTO;
             """);

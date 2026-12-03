@@ -51,8 +51,8 @@
             const f = data.facets;
             if (clamp && f.minPrice != null && f.maxPrice != null) {
                 const oldMin = $("adminPriceMin").value, oldMax = $("adminPriceMax").value;
-                if (oldMin !== "") $("adminPriceMin").value = Math.max(Number(oldMin), f.minPrice);
-                if (oldMax !== "") $("adminPriceMax").value = Math.min(Number(oldMax), f.maxPrice);
+                if (oldMin !== "") $("adminPriceMin").value = Math.min(Math.max(Number(oldMin), f.minPrice), f.maxPrice);
+                if (oldMax !== "") $("adminPriceMax").value = Math.max(Math.min(Number(oldMax), f.maxPrice), f.minPrice);
                 if ($("adminPriceMin").value !== "" && $("adminPriceMax").value !== "" && Number($("adminPriceMin").value) > Number($("adminPriceMax").value)) {
                     $("adminPriceMin").value = f.minPrice; $("adminPriceMax").value = f.maxPrice;
                 }

@@ -86,8 +86,8 @@
             if (clampPrice && bounds.minPrice != null && bounds.maxPrice != null) {
                 const oldMin = minInput.value;
                 const oldMax = maxInput.value;
-                if (oldMin !== "") minInput.value = Math.max(Number(oldMin), bounds.minPrice);
-                if (oldMax !== "") maxInput.value = Math.min(Number(oldMax), bounds.maxPrice);
+                if (oldMin !== "") minInput.value = Math.min(Math.max(Number(oldMin), bounds.minPrice), bounds.maxPrice);
+                if (oldMax !== "") maxInput.value = Math.max(Math.min(Number(oldMax), bounds.maxPrice), bounds.minPrice);
                 if (minInput.value !== "" && maxInput.value !== "" && Number(minInput.value) > Number(maxInput.value)) {
                     minInput.value = bounds.minPrice;
                     maxInput.value = bounds.maxPrice;
