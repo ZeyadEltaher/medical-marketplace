@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Medical.BLL.Attributes;
 
-namespace Medical.BLL.ViewModels.UserProfile
+namespace Medical.PL.ViewModels.UserProfile
 {
     public class ProfileEditViewModel
     {

@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Medical.BLL.ViewModels.UserProfile
+namespace Medical.BLL.DTOs.UserProfile
 {
-    public class ProfileDetailsViewModel
+    public class ProfileDetailsDto
     {
         public string? UserName { get; set; }
         public string? FullName { get; set; }

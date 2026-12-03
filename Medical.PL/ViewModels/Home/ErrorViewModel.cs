@@ -1,6 +1,6 @@
 using Azure.Core;
 
-namespace Medical.BLL.ViewModels.Home;
+namespace Medical.PL.ViewModels.Home;
 
 public class ErrorViewModel
 {

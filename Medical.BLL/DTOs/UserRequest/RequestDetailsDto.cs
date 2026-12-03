@@ -1,8 +1,8 @@
 using Medical.DAL.Constants;
 
-namespace Medical.BLL.ViewModels.UserRequest;
+namespace Medical.BLL.DTOs.UserRequest;
 
-public class RequestDetailsViewModel
+public class RequestDetailsDto
 {
     public string Id { get; set; } = string.Empty;
     public string TradeName { get; set; } = string.Empty;
