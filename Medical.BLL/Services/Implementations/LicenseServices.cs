@@ -343,7 +343,7 @@ namespace Medical.BLL.Services
             {
                 if (fileName is not null)
                 {
-                    await LicenseDocumentStorage.DeleteFileAsync(fileName);
+                    await _documentStorage.DeleteFileAsync(fileName);
                 }
                 _logger.LogError(ex, "Database error while creating License for UserId {UserId}", ownerId);
                 return Result.Failure("Something went wrong while creating the license. Please try again later.");
@@ -394,7 +394,7 @@ namespace Medical.BLL.Services
                 if (model.NewLicenseDocument is not null)
                 {
                     oldFileName = license.LicenseDocument;
-                    newFileName = await LicenseDocumentStorage.WriteFileAsync(model.NewLicenseDocument);
+                    newFileName = await _documentStorage.WriteFileAsync(model.NewLicenseDocument);
                 }
 
                 license.MapExistingLicense(model, productId, newFileName);
@@ -403,14 +403,14 @@ namespace Medical.BLL.Services
                 {
                     if (newFileName is not null)
                     {
-                        await LicenseDocumentStorage.DeleteFileAsync(newFileName);
+                        await _documentStorage.DeleteFileAsync(newFileName);
                     }
                     return Result.Failure("Something happened while updating the license. Please try again later.");
                 }
 
                 if (newFileName is not null)
                 {
-                    await LicenseDocumentStorage.DeleteFileAsync(oldFileName!); 
+                    await _documentStorage.DeleteFileAsync(oldFileName!); 
                 }
 
                 return Result.Success("License updated successfully. It has been submitted for admin review.");
@@ -420,7 +420,7 @@ namespace Medical.BLL.Services
             {
                 if (newFileName is not null)
                 {
-                    await LicenseDocumentStorage.DeleteFileAsync(newFileName);
+                    await _documentStorage.DeleteFileAsync(newFileName);
                 }
      
                 _logger.LogError(ex, "Database error while updating LicenseId {LicenseId}", licenseId);
