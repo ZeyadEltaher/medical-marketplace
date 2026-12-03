@@ -4,6 +4,8 @@ using Medical.BLL.Services;
 using Medical.BLL.ResultModels.License;
 using Medical.PL.ViewModels.License;
 using Medical.BLL.Common;
+using Medical.BLL.DTOs.License;
+using Medical.PL.Mappers;
 
 
 namespace Medical.PL.Controllers
@@ -25,7 +27,7 @@ namespace Medical.PL.Controllers
         [Route("")]
         public async Task<IActionResult> List()
         {
-            List<LicenseListViewModel> models = await _licenseServices.GetApprovedLicensesAsync();
+            List<LicenseListViewModel> models = (await _licenseServices.GetApprovedLicensesAsync()).Select(x => x.ToViewModel()).ToList();
             return View("List", models);
         }
 
@@ -50,7 +52,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Details", "License", new {licenseId});
             }
 
-            LicenseDetailsViewModel model = result.Model;
+            LicenseDetailsViewModel model = result.Model.ToViewModel();
             return View("Details", model);
         }
 
@@ -58,7 +60,7 @@ namespace Medical.PL.Controllers
         [Route("{licenseId}/owner")]
         public async Task<IActionResult> ViewOwner(string licenseId)
         {
-            LicenseOwnerViewModel? model = await _licenseServices.GetLicenseOwnerAsync(licenseId);
+            LicenseOwnerViewModel? model = (await _licenseServices.GetLicenseOwnerAsync(licenseId))?.ToViewModel();
             return View("ViewOwner", model);
         }
 
@@ -72,7 +74,7 @@ namespace Medical.PL.Controllers
             if (!string.IsNullOrEmpty(modelId))
             {
                 LicenseRestoreResult restoreResult = await _licenseServices.RestoreLicenseAsync(modelId);
-                model = restoreResult.Model ?? model;
+                model = restoreResult.Model?.ToViewModel() ?? model;
             }
 
             model.ProductsNames = productsNames;
@@ -91,7 +93,9 @@ namespace Medical.PL.Controllers
                 if (model.LicenseDocument is not null)
                 {
                     // New file → replace and cache the file and refresh the whole draft.
-                    LicenseCacheResult cacheResult = await _licenseServices.CacheLicenseAsync(model, Request.Path);
+                    LicenseCreateDto dto = model.ToDto();
+                    LicenseCacheResult cacheResult = await _licenseServices.CacheLicenseAsync(dto, Request.Path);
+                    dto.ApplyTo(model);
                     if (!cacheResult.IsCompleted)
                     {
                         ModelState.AddModelError(cacheResult.ErrorKey, cacheResult.ErrorMessage);
@@ -100,7 +104,9 @@ namespace Medical.PL.Controllers
                 else if (model.CachedDocumentFileName is not null) // %100 there is an already cached document.
                 {
                     // No new file → check and refresh the existing cached document.
-                    LicenseRefreshCacheExpiryResult refreshResult = await _licenseServices.RefreshCachedLicenseExpiryAsync(model);
+                    LicenseCreateDto dto = model.ToDto();
+                    LicenseRefreshCacheExpiryResult refreshResult = await _licenseServices.RefreshCachedLicenseExpiryAsync(dto);
+                    dto.ApplyTo(model);
                     if (!refreshResult.IsCompleted)
                     {
                         ModelState.AddModelError(refreshResult.ErrorKey, refreshResult.ErrorMessage);
@@ -117,7 +123,9 @@ namespace Medical.PL.Controllers
             // redirected back to Create?modelId=... where the data is restored (GET action).
             if (userId == null)
             {
-                LicenseCacheResult cacheResult = await _licenseServices.CacheLicenseAsync(model, Request.Path);
+                LicenseCreateDto dto = model.ToDto();
+                LicenseCacheResult cacheResult = await _licenseServices.CacheLicenseAsync(dto, Request.Path);
+                dto.ApplyTo(model);
                 string? returnUrl = cacheResult.ReturnUrl;
                 return RedirectToAction("Login", "Account", new {returnUrl});
             }
@@ -136,7 +144,9 @@ namespace Medical.PL.Controllers
             // PATH 4: Everything is ready, try to create the license.
             // CreateAsync reads the file either from the posted form (new file)
             // or from Redis (file cached earlier) using the ModelId.
-            LicenseCreateResult result = await _licenseServices.CreateAsync(model, userId, cancellationToken);
+            LicenseCreateDto createDto = model.ToDto();
+            LicenseCreateResult result = await _licenseServices.CreateAsync(createDto, userId, cancellationToken);
+            createDto.ApplyTo(model);
 
             if (!result.IsCompleted)
             {
