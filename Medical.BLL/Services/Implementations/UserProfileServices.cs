@@ -3,14 +3,12 @@ using Medical.DAL.Repository;
 using Medical.DAL.Entities;
 using Medical.DAL.Context;
 using Medical.BLL.Mappers;
-using Medical.BLL.Dtos;
 using Medical.BLL.DTOs.UserProfile;
-using Medical.BLL.ResultModels.UserProfile;
+using Medical.BLL.Results;
 using Microsoft.AspNetCore.Identity;
 using System.Data;
 using Microsoft.EntityFrameworkCore;
 using Medical.BLL.DTOs.License;
-using Medical.BLL.Mapperss;
 using Medical.BLL.Infrastructure.Lock.Constants;
 using Medical.BLL.Infrastructure.Lock.Interfaces;
 
@@ -99,7 +97,7 @@ namespace Medical.BLL.Services
             return false;
         }
 
-        public async Task<ProfileEditResult> UpdateAsync(string userId, ProfileEditDto model, CancellationToken cancellationToken)
+        public async Task<Result> UpdateAsync(string userId, ProfileEditDto model, CancellationToken cancellationToken)
         {
             await using var userLock = await _lockProvider.TryAcquireAsync(
                 $"user:id:{userId}",
@@ -109,13 +107,13 @@ namespace Medical.BLL.Services
                 cancellationToken);
 
             if (userLock is null)
-                return ProfileEditResult.Failure(string.Empty, "Another update is currently in progress. Please try again.");
+                return Result.Failure(string.Empty, "Another update is currently in progress. Please try again.");
 
             ApplicationUser? user = await _userManager.FindByIdAsync(userId);
 
             if (user == null)
             {
-                return ProfileEditResult.Failure(string.Empty, "Operation was failed. Please try again later.");
+                return Result.Failure(string.Empty, "Operation was failed. Please try again later.");
             }
             
             int entries;
@@ -131,7 +129,7 @@ namespace Medical.BLL.Services
                     if (!setResult.Succeeded)
                     {
                         await transaction.RollbackAsync(CancellationToken.None);
-                        return ProfileEditResult.Failure(string.Empty, "Operation was failed. Please try again later.");
+                        return Result.Failure(string.Empty, "Operation was failed. Please try again later.");
                     }
 
                     UserProfile? existingProfile = await _userProfileRepo.GetByUserIdAsync(userId);
@@ -149,7 +147,7 @@ namespace Medical.BLL.Services
                     if (entries == 0) // Create or update profile did not succeed
                     {
                         await transaction.RollbackAsync(CancellationToken.None);
-                        return ProfileEditResult.Failure(string.Empty, "Operation was failed. Please try again later.");
+                        return Result.Failure(string.Empty, "Operation was failed. Please try again later.");
                     }
 
                     await transaction.CommitAsync(cancellationToken);
@@ -162,11 +160,11 @@ namespace Medical.BLL.Services
                 catch (Exception)
                 {
                     await transaction.RollbackAsync(CancellationToken.None);
-                    return ProfileEditResult.Failure(string.Empty, "An unexpected error occurred. Please try again later.");
+                    return Result.Failure(string.Empty, "An unexpected error occurred. Please try again later.");
                 }
         
                 await _signInManager.RefreshSignInAsync(user);
-                return ProfileEditResult.Success();
+                return Result.Success();
             });
         }
 
