@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Medical.BLL.Services;
 using Medical.BLL.ResultModels.License;
-using Medical.BLL.ViewModels.License;
+using Medical.PL.ViewModels.License;
 using Medical.BLL.Common;
 
 

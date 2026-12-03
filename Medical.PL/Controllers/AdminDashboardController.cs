@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Medical.BLL.Services.Interfaces;
-using Medical.BLL.ViewModels.AdminDashboard;
+using Medical.PL.ViewModels.AdminDashboard;
 using Medical.BLL.Services;
-using Medical.BLL.ViewModels.License;
+using Medical.PL.ViewModels.License;
 using Medical.DAL.Identity;
 using Medical.BLL.ResultModels.License;
 using Medical.BLL.Common;

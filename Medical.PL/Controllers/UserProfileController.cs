@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Medical.BLL.Services;
-using Medical.BLL.ViewModels.UserProfile;
+using Medical.PL.ViewModels.UserProfile;
 using Medical.BLL.ResultModels.UserProfile;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

@@ -1,6 +1,6 @@
 ﻿using Medical.BLL.ResultModels.Account;
 using Medical.BLL.Services;
-using Medical.BLL.ViewModels.Account;
+using Medical.PL.ViewModels.Account;
 using Medical.PL.Attributes;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
