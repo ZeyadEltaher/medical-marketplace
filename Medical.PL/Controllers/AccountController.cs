@@ -204,8 +204,8 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("RedirectAfterAuthentication", "Account", new {returnUrl});
             }
             string? redirectUrl = Url.Action("ExternalLoginCallback", "Account", new {returnUrl});
-            AuthenticationProperties properties = await _accountServices.ExternalLoginAsync(provider, redirectUrl!);
-            return Challenge(properties, provider);
+            Result<ExternalLoginDto> propertiesResult = await _accountServices.ExternalLoginAsync(provider, redirectUrl!);
+            return Challenge(propertiesResult.Data!.Properties, provider);
         }
 
         [HttpGet]
