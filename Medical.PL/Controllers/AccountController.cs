@@ -41,7 +41,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account", new {returnUrl});
             }
 
-            bool isCompleted = (await _userProfileServices.CheckCompletionByUserIdAsync(userId!)).Data ?? false;
+            bool isCompleted = (await _userProfileServices.CheckCompletionByUserIdAsync(userId!)).Data?.Value ?? false;
 
             if (!isCompleted)
             {

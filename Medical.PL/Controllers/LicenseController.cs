@@ -68,7 +68,7 @@ namespace Medical.PL.Controllers
         [Route("create")]
         public async Task<IActionResult> Create(string? modelId)
         {
-            List<string> productsNames = (await _licenseServices.GetProductNamesAsync()).Data ?? [];
+            List<string> productsNames = (await _licenseServices.GetProductNamesAsync()).Data?.Names ?? [];
             LicenseCreateViewModel model = new();
 
             if (!string.IsNullOrEmpty(modelId))
@@ -112,7 +112,7 @@ namespace Medical.PL.Controllers
                         ModelState.AddModelError(refreshResult.ErrorKey, refreshResult.ErrorMessage);
                     }
                 }
-                model.ProductsNames = (await _licenseServices.GetProductNamesAsync()).Data ?? [];
+                model.ProductsNames = (await _licenseServices.GetProductNamesAsync()).Data?.Names ?? [];
                 return View("Create", model);
             }
 
@@ -156,7 +156,7 @@ namespace Medical.PL.Controllers
                 {
                     // The data is invalid (e.g. product not found), 
                     // So the user can fix it and resubmit on the same page.
-                    model.ProductsNames = (await _licenseServices.GetProductNamesAsync()).Data ?? [];
+                    model.ProductsNames = (await _licenseServices.GetProductNamesAsync()).Data?.Names ?? [];
                     ModelState.AddModelError(result.Key, result.ErrorMessage);
                     return View("Create", model);
                 }

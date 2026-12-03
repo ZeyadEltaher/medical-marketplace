@@ -34,7 +34,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account", new {returnUrl});
             }
 
-            bool isCompleted = (await _userProfileServices.CheckCompletionByUserIdAsync(userId!)).Data ?? false;
+            bool isCompleted = (await _userProfileServices.CheckCompletionByUserIdAsync(userId!)).Data?.Value ?? false;
 
             if (isCompleted)
             {
@@ -60,7 +60,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account", new {returnUrl});
             }
 
-            bool isCompleted = (await _userProfileServices.CheckCompletionByUserIdAsync(userId!)).Data ?? false;
+            bool isCompleted = (await _userProfileServices.CheckCompletionByUserIdAsync(userId!)).Data?.Value ?? false;
 
             if (isCompleted)
             {
@@ -110,7 +110,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            ViewBag.HasPassword = (await _accountServices.HasPasswordAsync(userId)).Data;
+            ViewBag.HasPassword = (await _accountServices.HasPasswordAsync(userId)).Data?.Value;
 
             return View("Details", model); 
         }
