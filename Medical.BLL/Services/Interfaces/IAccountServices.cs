@@ -15,7 +15,7 @@ namespace Medical.BLL.Services
         Task<Result<ExternalLoginDto>> ExternalLoginAsync(string provider, string redirectUrl);
         Task<Result> ExternalLoginCallbackAsync(CancellationToken cancellationToken);
         Task<Result> LogoutAsync(ClaimsPrincipal User);
-        Task<Result<bool>> HasPasswordAsync(string id);
+        Task<Result<BooleanResultDto>> HasPasswordAsync(string id);
         Task<Result> AddPasswordAsync(string id, AddPasswordDto model);
         Task<Result> ChangePasswordAsync(string id, ChangePasswordDto model);
 
