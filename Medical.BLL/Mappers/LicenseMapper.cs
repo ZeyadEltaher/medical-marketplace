@@ -1,4 +1,4 @@
-using Medical.BLL.ViewModels.License;
+using Medical.BLL.DTOs.License;
 using Medical.DAL.Constants;
 using Medical.DAL.Entities;
 
@@ -6,7 +6,7 @@ namespace Medical.BLL.Mappers
 {
     public static class LicenseMapper
     {
-        public static License ToLicense(this LicenseCreateViewModel model, string productId, string ownerId, string fileName)
+        public static License ToLicense(this LicenseCreateDto model, string productId, string ownerId, string fileName)
         {
             return new License
             {
@@ -26,7 +26,7 @@ namespace Medical.BLL.Mappers
             };
         }
 
-        public static void MapExistingLicense(this License license, LicenseEditViewModel model, string productId, string? fileName)
+        public static void MapExistingLicense(this License license, LicenseEditDto model, string productId, string? fileName)
         {
             license.LicenseCategory = model.LicenseCategory;
             license.TradeName = model.TradeName!;
@@ -42,9 +42,9 @@ namespace Medical.BLL.Mappers
             license.LicenseStatus = LicenseStatus.Pending;
         }
 
-        public static LicenseDetailsViewModel ToLicenseDetailsViewModel(this License license)
+        public static LicenseDetailsDto ToLicenseDetailsDto(this License license)
         {
-            return new LicenseDetailsViewModel
+            return new LicenseDetailsDto
             {
                 Id = license.Id,
                 LicenseCategory = license.LicenseCategory,
@@ -64,9 +64,9 @@ namespace Medical.BLL.Mappers
             };
         }
 
-        public static LicenseListViewModel ToLicenseListViewModel(this License license)
+        public static LicenseListDto ToLicenseListDto(this License license)
         {
-            return new LicenseListViewModel
+            return new LicenseListDto
             {
                 Id = license.Id,
                 LicenseCategory = license.LicenseCategory,
@@ -80,9 +80,9 @@ namespace Medical.BLL.Mappers
             };
         }
 
-        public static LicenseEditViewModel ToLicenseEditViewModel(this License license, List<string> productNames)
+        public static LicenseEditDto ToLicenseEditDto(this License license, List<string> productNames)
         {
-            return new LicenseEditViewModel
+            return new LicenseEditDto
             {
                 Id = license.Id,
                 LicenseCategory = license.LicenseCategory,
@@ -102,9 +102,9 @@ namespace Medical.BLL.Mappers
             };
         }
 
-        public static LicenseOwnerViewModel ToLicenseOwnerViewModel(this UserProfile profile)
+        public static LicenseOwnerDto ToLicenseOwnerDto(this UserProfile profile)
         {
-            return new LicenseOwnerViewModel
+            return new LicenseOwnerDto
             {
                 UserName = profile.User.UserName,
                 FullName = profile.FirstName + ' ' + profile.LastName,

@@ -1,13 +1,13 @@
 using Medical.DAL.Entities;
-using Medical.BLL.ViewModels.UserProfile;
+using Medical.BLL.DTOs.UserProfile;
 
-namespace Medical.BLL.Mapperss
+namespace Medical.BLL.Mappers
 {
     public static class UserProfileMapper
     {
-        public static ProfileEditViewModel ToProfileEditViewModel(this UserProfile profile)
+        public static ProfileEditDto ToProfileEditDto(this UserProfile profile)
         {
-            return new ProfileEditViewModel
+            return new ProfileEditDto
             {
                 UserName = profile.User.UserName!,
                 FirstName = profile.FirstName!,
@@ -19,9 +19,9 @@ namespace Medical.BLL.Mapperss
             };
         }
 
-        public static ProfileDetailsViewModel ToProfileDetailsViewModel(this UserProfile profile)
+        public static ProfileDetailsDto ToProfileDetailsDto(this UserProfile profile)
         {
-            return new ProfileDetailsViewModel
+            return new ProfileDetailsDto
             {
                 UserName = profile.User.UserName!,
                 FullName = profile.FirstName + ' ' + profile.LastName,
@@ -36,7 +36,7 @@ namespace Medical.BLL.Mapperss
             };
         }
 
-        public static UserProfile ToUserProfile(this ProfileEditViewModel model, string userId)
+        public static UserProfile ToUserProfile(this ProfileEditDto model, string userId)
         {
             return new UserProfile
             {
@@ -51,7 +51,7 @@ namespace Medical.BLL.Mapperss
             };
         }
 
-        public static void MapExistingUserProfile(this ProfileEditViewModel model, UserProfile profile)
+        public static void MapExistingUserProfile(this ProfileEditDto model, UserProfile profile)
         {
             profile.FirstName = model.FirstName!;
             profile.LastName = model.LastName!;
