@@ -4,6 +4,7 @@ using Medical.BLL.Services;
 using Medical.PL.ViewModels.Account;
 using Medical.PL.Attributes;
 using Medical.PL.Mappers;
+using Medical.DAL.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -19,6 +20,7 @@ namespace Medical.PL.Controllers
         private readonly IEmailServices _emailServices;
         private readonly IAccountServices _accountServices;
         private readonly IUserProfileServices _userProfileServices;
+        private readonly SignInManager<ApplicationUser> _signInManager;
         public AccountController(
             IEmailServices emailServices,
             IAccountServices accountServices,
@@ -27,6 +29,7 @@ namespace Medical.PL.Controllers
             _emailServices = emailServices;
             _accountServices = accountServices;
             _userProfileServices = userProfileServices;
+            _signInManager = signInManager;
         }
 
 
