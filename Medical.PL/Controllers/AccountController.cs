@@ -142,9 +142,9 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            IdentityResult result = await _accountServices.ConfirmEmailAsync(userId, token);
+            Result result = await _accountServices.ConfirmEmailAsync(userId, token);
 
-            if (!result.Succeeded)
+            if (!result.IsSuccess)
             {
                 return View("EmailConfirmationFailed");
             }
@@ -264,9 +264,9 @@ namespace Medical.PL.Controllers
                 return View("AddPassword", model);
             }
 
-            IdentityResult result = await _accountServices.AddPasswordAsync(userId, model.ToDto());
+            Result result = await _accountServices.AddPasswordAsync(userId, model.ToDto());
 
-            if (!result.Succeeded)
+            if (!result.IsSuccess)
             {
                 ModelState.AddModelError(string.Empty, "Failed to add a new password.");
                 return View("AddPassword", model);

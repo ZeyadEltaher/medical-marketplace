@@ -110,7 +110,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            ViewBag.HasPassword = await _accountServices.HasPasswordAsync(userId);
+            ViewBag.HasPassword = (await _accountServices.HasPasswordAsync(userId)).Data;
 
             return View("Details", model); 
         }
