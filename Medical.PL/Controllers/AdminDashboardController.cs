@@ -7,7 +7,7 @@ using Medical.PL.ViewModels.License;
 using Medical.DAL.Identity;
 using Medical.BLL.ResultModels.License;
 using Medical.BLL.Common;
-using Medical.BLL.ResultModels.AdminDashboardd;
+using Medical.BLL.ResultModels.AdminDashboard;
 using Medical.PL.Mappers;
 
 namespace Medical.PL.Controllers 
