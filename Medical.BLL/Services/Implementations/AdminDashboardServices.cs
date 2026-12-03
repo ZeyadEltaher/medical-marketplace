@@ -10,14 +10,14 @@ using Medical.BLL.Common;
 
 namespace Medical.BLL.Services.Implementations
 {
-    public class AdminDashboradServices : IAdminDashboradServices
+    public class AdminDashboardServices : IAdminDashboardServices
     {
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly ILogger<AdminDashboradServices> _logger;
+        private readonly ILogger<AdminDashboardServices> _logger;
 
-        public AdminDashboradServices(
+        public AdminDashboardServices(
             UserManager<ApplicationUser> userManager, 
-            ILogger<AdminDashboradServices> logger
+            ILogger<AdminDashboardServices> logger
         ){
             _userManager = userManager;
             _logger = logger;

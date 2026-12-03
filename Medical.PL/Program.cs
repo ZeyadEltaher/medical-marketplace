@@ -128,7 +128,7 @@ builder.Services.AddScoped<IAccountServices, AccountServices>();
 builder.Services.AddScoped<ILicenseServices, LicenseServices>();
 builder.Services.AddScoped<IUserProfileServices, UserProfileServices>();
 builder.Services.AddScoped<IUserRequestServices, UserRequestServices>();
-builder.Services.AddScoped<IAdminDashboradServices, AdminDashboradServices>();
+builder.Services.AddScoped<IAdminDashboardServices, AdminDashboardServices>();
 
 // Distributed Cache
 builder.Services.AddScoped<IDistributedCache, RedisCache>();

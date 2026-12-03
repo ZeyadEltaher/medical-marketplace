@@ -17,10 +17,10 @@ namespace Medical.PL.Controllers
     [Authorize(Roles = nameof(RoleName.Admin))] 
     public class AdminDashboardController : Controller 
     { 
-        private readonly IAdminDashboradServices _dashboardServices; 
+        private readonly IAdminDashboardServices _dashboardServices; 
         private readonly ILicenseServices _licenseServices;
         public AdminDashboardController(
-            IAdminDashboradServices dashboardServices,
+            IAdminDashboardServices dashboardServices,
             ILicenseServices licenseServices
         ){ 
             _dashboardServices = dashboardServices;
