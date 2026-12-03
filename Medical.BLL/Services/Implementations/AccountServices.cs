@@ -147,14 +147,7 @@ namespace Medical.BLL.Services.Implementations
             return Result.Success();
         }
 
-
-        public async Task<Result<ExternalLoginDto>> ExternalLoginAsync(string provider, string redirectUrl)
-        {
-            return Result<ExternalLoginDto>.Success(new ExternalLoginDto { Properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl) });
-        }
-
-
-        public async Task<Result> ExternalLoginCallbackAsync(CancellationToken cancellationToken)
+public async Task<Result> ExternalLoginCallbackAsync(CancellationToken cancellationToken)
         {
             ExternalLoginInfo info = await _signInManager.GetExternalLoginInfoAsync();
 
