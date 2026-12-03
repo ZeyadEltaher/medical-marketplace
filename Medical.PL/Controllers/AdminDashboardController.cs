@@ -7,7 +7,8 @@ using Medical.PL.ViewModels.License;
 using Medical.DAL.Identity;
 using Medical.BLL.ResultModels.License;
 using Medical.BLL.Common;
-using Medical.BLL.ResultModels.AdminDashboard;
+using Medical.BLL.Results;
+using Medical.BLL.DTOs.AdminDashboard;
 using Medical.PL.Mappers;
 
 namespace Medical.PL.Controllers 
@@ -49,7 +50,7 @@ namespace Medical.PL.Controllers
         [Route("users/{userId}")]
         public async Task<IActionResult> ViewUser(string userId) 
         {
-            UserGetDetailsModelResult result = await _dashboardServices.GetUserDetailsModelAsync(userId);
+            Result<UserDetailsDto> result = await _dashboardServices.GetUserDetailsModelAsync(userId);
 
             if (!result.IsCompleted)
             {
