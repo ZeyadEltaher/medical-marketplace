@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using Medical.BLL.Constants;
+using Medical.BLL.Common;
 using Microsoft.AspNetCore.Http;
 
 namespace Medical.BLL.Attributes;
