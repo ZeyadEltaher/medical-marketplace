@@ -84,10 +84,10 @@ namespace Medical.BLL.Services
             return Result<BooleanResultDto>.Success(new BooleanResultDto { Value = userProfile?.IsCompleted ?? false });
         }
 
-        public async Task<Result<bool>> CheckCompletionByEmailAsync(string email)
+        public async Task<Result<BooleanResultDto>> CheckCompletionByEmailAsync(string email)
         {
             UserProfile? userProfile = await _userProfileRepo.GetByEmailAsync(email);
-            return Result<bool>.Success(userProfile?.IsCompleted ?? false);
+            return Result<BooleanResultDto>.Success(new BooleanResultDto { Value = userProfile?.IsCompleted ?? false });
         }
 
         public async Task<Result> UpdateAsync(string userId, ProfileEditDto model, CancellationToken cancellationToken)
@@ -161,7 +161,7 @@ namespace Medical.BLL.Services
             });
         }
 
-        public async Task<Result<bool>> IsLicenseOwnerAsync(string licenseId, string ownerId)
+        public async Task<Result<BooleanResultDto>> IsLicenseOwnerAsync(string licenseId, string ownerId)
         {
             return Result<BooleanResultDto>.Success(new BooleanResultDto { Value = await _licenseRepo.LicenseExistsForUserAsync(licenseId, ownerId) });
         }
