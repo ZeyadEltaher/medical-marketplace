@@ -51,7 +51,7 @@ namespace Medical.BLL.Services.Implementations
             if (user != null && user.EmailConfirmed)
             {
                 errors[nameof(model.Email)] = new List<string> {"An account with this email already exists. Please sign in instead."};
-                return Result.ValidationFailure(errors);
+                return Result<RegisterDto>.ValidationFailure(errors);
             }
 
             if (user == null)
@@ -70,7 +70,7 @@ namespace Medical.BLL.Services.Implementations
                         {
                             await transaction.RollbackAsync(CancellationToken.None);
                             errors = resultCreateUser.AddErrors();
-                            return Result.ValidationFailure(errors);
+                            return Result<RegisterDto>.ValidationFailure(errors);
                         }
 
                         IdentityResult resultAddRole = await _userManager.AddToRoleAsync(user, RoleName.User.ToString());
@@ -78,7 +78,7 @@ namespace Medical.BLL.Services.Implementations
                         {
                             await transaction.RollbackAsync(CancellationToken.None);
                             errors = resultAddRole.AddErrors();
-                            return Result.ValidationFailure(errors);
+                            return Result<RegisterDto>.ValidationFailure(errors);
                         }
 
                         await transaction.CommitAsync(cancellationToken);
@@ -94,7 +94,7 @@ namespace Medical.BLL.Services.Implementations
                     {
                         await transaction.RollbackAsync(CancellationToken.None);
                         errors[string.Empty] = new List<string> {"An unexpected error occurred. Please try again later."};
-                        return Result.ValidationFailure(errors);
+                        return Result<RegisterDto>.ValidationFailure(errors);
                     }  
                 });         
             }

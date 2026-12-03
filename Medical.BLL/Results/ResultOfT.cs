@@ -20,4 +20,10 @@ public class Result<T> : Result
     {
         IsSuccess = false, Key = key, ErrorMessage = errorMessage, FailureReason = failureReason
     };
+
+    public new static Result<T> ValidationFailure(Dictionary<string, List<string>> errors) => new()
+    {
+        IsSuccess = false,
+        Errors = errors
+    };
 }
