@@ -275,6 +275,7 @@ namespace Medical.BLL.Services.Implementations
             {
                 await _signInManager.SignOutAsync();
             }
+            return Result.Success();
         }
         
 
