@@ -3,7 +3,8 @@ using System.Security.Claims;
 using Medical.BLL.Services;
 using Medical.PL.ViewModels.License;
 using Microsoft.AspNetCore.Authorization;
-using Medical.BLL.ResultModels.License;
+using Medical.BLL.Results;
+using Medical.BLL.DTOs.License;
 using Medical.BLL.Common;
 using Medical.BLL.DTOs.License;
 using Medical.PL.Mappers;
@@ -52,7 +53,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");    
             }
 
-            LicenseGetDetailsModelResult result = await _licenseServices.GetLicenseDetailsModelAsync(licenseId, userId);
+            Result<LicenseDetailsDto> result = await _licenseServices.GetLicenseDetailsModelAsync(licenseId, userId);
 
             if (!result.IsCompleted)
             {
@@ -86,7 +87,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");    
             }
 
-            LicenseDeleteResult result = await _licenseServices.DeleteAsync(licenseId, userId, cancellationToken);
+            Result result = await _licenseServices.DeleteAsync(licenseId, userId, cancellationToken);
 
             if (!result.IsCompleted)
             {   
@@ -119,7 +120,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");    
             }
 
-            LicenseGetEditModelResult result = await _licenseServices.GetLicenseEditModelAsync(licenseId, userId);
+            Result<LicenseEditDto> result = await _licenseServices.GetLicenseEditModelAsync(licenseId, userId);
 
             if (!result.IsCompleted)
             {   
@@ -158,7 +159,7 @@ namespace Medical.PL.Controllers
                 return View("Edit", model);
             }
 
-            LicenseEditResult result = await _licenseServices.UpdateAsync(model.ToDto(), licenseId, userId, cancellationToken);
+            Result result = await _licenseServices.UpdateAsync(model.ToDto(), licenseId, userId, cancellationToken);
 
             if (!result.IsCompleted)
             {

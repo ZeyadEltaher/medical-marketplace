@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Medical.BLL.Services;
-using Medical.BLL.ResultModels.License;
+using Medical.BLL.Results;
+using Medical.BLL.DTOs.License;
 using Medical.PL.ViewModels.License;
 using Medical.BLL.Common;
 using Medical.BLL.DTOs.License;
@@ -35,7 +36,7 @@ namespace Medical.PL.Controllers
         [Route("{licenseId}")]
         public async Task<IActionResult> Details(string licenseId)
         {
-            LicenseGetDetailsModelResult result = await _licenseServices.GetLicenseDetailsModelAsync(licenseId, isAdmin:true);
+            Result<LicenseDetailsDto> result = await _licenseServices.GetLicenseDetailsModelAsync(licenseId, isAdmin:true);
 
             if (!result.IsCompleted)
             {
@@ -73,7 +74,7 @@ namespace Medical.PL.Controllers
 
             if (!string.IsNullOrEmpty(modelId))
             {
-                LicenseRestoreResult restoreResult = await _licenseServices.RestoreLicenseAsync(modelId);
+                Result<LicenseCreateDto> restoreResult = await _licenseServices.RestoreLicenseAsync(modelId);
                 model = restoreResult.Model?.ToViewModel() ?? model;
             }
 
@@ -94,7 +95,7 @@ namespace Medical.PL.Controllers
                 {
                     // New file → replace and cache the file and refresh the whole draft.
                     LicenseCreateDto dto = model.ToDto();
-                    LicenseCacheResult cacheResult = await _licenseServices.CacheLicenseAsync(dto, Request.Path);
+                    Result cacheResult = await _licenseServices.CacheLicenseAsync(dto, Request.Path);
                     dto.ApplyTo(model);
                     if (!cacheResult.IsCompleted)
                     {
@@ -105,7 +106,7 @@ namespace Medical.PL.Controllers
                 {
                     // No new file → check and refresh the existing cached document.
                     LicenseCreateDto dto = model.ToDto();
-                    LicenseRefreshCacheExpiryResult refreshResult = await _licenseServices.RefreshCachedLicenseExpiryAsync(dto);
+                    Result refreshResult = await _licenseServices.RefreshCachedLicenseExpiryAsync(dto);
                     dto.ApplyTo(model);
                     if (!refreshResult.IsCompleted)
                     {
@@ -124,7 +125,7 @@ namespace Medical.PL.Controllers
             if (userId == null)
             {
                 LicenseCreateDto dto = model.ToDto();
-                LicenseCacheResult cacheResult = await _licenseServices.CacheLicenseAsync(dto, Request.Path);
+                Result cacheResult = await _licenseServices.CacheLicenseAsync(dto, Request.Path);
                 dto.ApplyTo(model);
                 string? returnUrl = cacheResult.ReturnUrl;
                 return RedirectToAction("Login", "Account", new {returnUrl});
@@ -136,7 +137,7 @@ namespace Medical.PL.Controllers
             // Same idea as PATH 2: cache, redirect to complete the profile, then return.
             if (!isCompleted)
             {
-                LicenseCacheResult cacheResult = await _licenseServices.CacheLicenseAsync(model, Request.Path);
+                Result cacheResult = await _licenseServices.CacheLicenseAsync(model, Request.Path);
                 string? returnUrl = cacheResult.ReturnUrl;
                 return RedirectToAction("Complete", "UserProfile", new {returnUrl});
             }
@@ -145,7 +146,7 @@ namespace Medical.PL.Controllers
             // CreateAsync reads the file either from the posted form (new file)
             // or from Redis (file cached earlier) using the ModelId.
             LicenseCreateDto createDto = model.ToDto();
-            LicenseCreateResult result = await _licenseServices.CreateAsync(createDto, userId, cancellationToken);
+            Result result = await _licenseServices.CreateAsync(createDto, userId, cancellationToken);
             createDto.ApplyTo(model);
 
             if (!result.IsCompleted)
@@ -159,7 +160,7 @@ namespace Medical.PL.Controllers
                     return View("Create", model);
                 }
 
-                LicenseCacheResult cacheResult = await _licenseServices.CacheLicenseAsync(model, Request.Path);
+                Result cacheResult = await _licenseServices.CacheLicenseAsync(model, Request.Path);
                 if (!cacheResult.IsCompleted)
                 {
                     ModelState.AddModelError(cacheResult.ErrorKey, cacheResult.ErrorMessage);

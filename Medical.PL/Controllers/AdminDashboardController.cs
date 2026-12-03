@@ -5,7 +5,8 @@ using Medical.PL.ViewModels.AdminDashboard;
 using Medical.BLL.Services;
 using Medical.PL.ViewModels.License;
 using Medical.DAL.Identity;
-using Medical.BLL.ResultModels.License;
+using Medical.BLL.Results;
+using Medical.BLL.DTOs.License;
 using Medical.BLL.Common;
 using Medical.BLL.Results;
 using Medical.BLL.DTOs.AdminDashboard;
@@ -78,7 +79,7 @@ namespace Medical.PL.Controllers
         {
             ViewBag.IsAdmin = true;
 
-            LicenseGetDetailsModelResult result = await _licenseServices.GetLicenseDetailsModelAsync(licenseId, isAdmin:true);
+            Result<LicenseDetailsDto> result = await _licenseServices.GetLicenseDetailsModelAsync(licenseId, isAdmin:true);
 
             if (!result.IsCompleted)
             {
@@ -104,7 +105,7 @@ namespace Medical.PL.Controllers
         [Route("licenses/{licenseId}/approve")]
         public async Task<IActionResult> ApproveLicense(string licenseId, CancellationToken cancellationToken)
         {
-            LicenseApproveResult result = await _licenseServices.ApproveLicenseAsync(licenseId, cancellationToken);
+            Result result = await _licenseServices.ApproveLicenseAsync(licenseId, cancellationToken);
 
             if (!result.IsCompleted)
             {
@@ -131,7 +132,7 @@ namespace Medical.PL.Controllers
         [Route("licenses/{licenseId}/reject")]
         public async Task<IActionResult> RejectLicense(string licenseId, CancellationToken cancellationToken)
         {
-            LicenseRejectResult result = await _licenseServices.RejectLicenseAsync(licenseId, cancellationToken);
+            Result result = await _licenseServices.RejectLicenseAsync(licenseId, cancellationToken);
         
             if (!result.IsCompleted)
             {
