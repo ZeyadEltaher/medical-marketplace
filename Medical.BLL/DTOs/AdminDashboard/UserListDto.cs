@@ -1,6 +1,6 @@
-﻿namespace Medical.BLL.ViewModels.AdminDashboard
+﻿namespace Medical.BLL.DTOs.AdminDashboard
 {
-    public class UserListViewModel
+    public class UserListDto
     {
         public string Id { get; set; } = null!;
         public string UserName { get; set; } = null!;

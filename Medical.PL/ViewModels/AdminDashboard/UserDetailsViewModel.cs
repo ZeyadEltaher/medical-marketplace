@@ -1,4 +1,4 @@
-namespace Medical.BLL.ViewModels.AdminDashboard
+namespace Medical.PL.ViewModels.AdminDashboard
 {
     public class UserDetailsViewModel
     {
