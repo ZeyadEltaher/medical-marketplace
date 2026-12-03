@@ -8,6 +8,7 @@ using Medical.BLL.Mappers;
 using Medical.BLL.Helpers;
 using Medical.BLL.Common;
 using Medical.BLL.DTOs.License;
+using Medical.BLL.DTOs.Common;
 using Medical.BLL.Results;
 using Medical.BLL.Infrastructure.Lock.Constants;
 using Medical.BLL.Infrastructure.Lock.Interfaces;
@@ -104,9 +105,9 @@ namespace Medical.BLL.Services
             return Result<LicenseCreateDto>.Success(model ?? new());
         }
 
-        public async Task<Result<List<string>>> GetProductNamesAsync()
+        public async Task<Result<ProductNamesDto>> GetProductNamesAsync()
         {
-            return Result<List<string>>.Success(await _productRepo.GetAllNamesAsync());
+            return Result<ProductNamesDto>.Success(new ProductNamesDto { Names = await _productRepo.GetAllNamesAsync() });
         }
 
         public async Task<Result<LicenseOwnerDto>> GetLicenseOwnerAsync(string licenseId)

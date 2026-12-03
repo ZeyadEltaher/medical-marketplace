@@ -4,6 +4,7 @@ using Medical.DAL.Entities;
 using Medical.DAL.Context;
 using Medical.BLL.Mappers;
 using Medical.BLL.DTOs.UserProfile;
+using Medical.BLL.DTOs.Common;
 using Medical.BLL.Results;
 using Microsoft.AspNetCore.Identity;
 using System.Data;
@@ -77,10 +78,10 @@ namespace Medical.BLL.Services
             return Result<List<LicenseListDto>>.Success(models);
         }
 
-        public async Task<Result<bool>> CheckCompletionByUserIdAsync(string userId)
+        public async Task<Result<BooleanResultDto>> CheckCompletionByUserIdAsync(string userId)
         {
             UserProfile? userProfile = await _userProfileRepo.GetByUserIdAsync(userId);
-            return Result<bool>.Success(userProfile?.IsCompleted ?? false);
+            return Result<BooleanResultDto>.Success(new BooleanResultDto { Value = userProfile?.IsCompleted ?? false });
         }
 
         public async Task<Result<bool>> CheckCompletionByEmailAsync(string email)
@@ -162,7 +163,7 @@ namespace Medical.BLL.Services
 
         public async Task<Result<bool>> IsLicenseOwnerAsync(string licenseId, string ownerId)
         {
-            return Result<bool>.Success(await _licenseRepo.LicenseExistsForUserAsync(licenseId, ownerId));
+            return Result<BooleanResultDto>.Success(new BooleanResultDto { Value = await _licenseRepo.LicenseExistsForUserAsync(licenseId, ownerId) });
         }
     }
 }

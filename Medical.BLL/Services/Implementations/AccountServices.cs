@@ -10,6 +10,7 @@ using Medical.DAL.Context;
 using Medical.BLL.Helpers;
 using Medical.BLL.Mappers;
 using Medical.BLL.DTOs.Account;
+using Medical.BLL.DTOs.Common;
 using Medical.BLL.Results;
 using Medical.BLL.Infrastructure.Lock.Constants;
 using Medical.BLL.Infrastructure.Lock.Interfaces;
@@ -147,9 +148,9 @@ namespace Medical.BLL.Services.Implementations
         }
 
 
-        public async Task<Result<AuthenticationProperties>> ExternalLoginAsync(string provider, string redirectUrl)
+        public async Task<Result<ExternalLoginDto>> ExternalLoginAsync(string provider, string redirectUrl)
         {
-            return Result<AuthenticationProperties>.Success(_signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl));
+            return Result<ExternalLoginDto>.Success(new ExternalLoginDto { Properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl) });
         }
 
 
@@ -277,10 +278,10 @@ namespace Medical.BLL.Services.Implementations
         }
         
 
-        public async Task<Result<bool>> HasPasswordAsync(string id)
+        public async Task<Result<BooleanResultDto>> HasPasswordAsync(string id)
         {
             ApplicationUser? user = await _userManager.FindByIdAsync(id);
-            return Result<bool>.Success(await _userManager.HasPasswordAsync(user!));
+            return Result<BooleanResultDto>.Success(new BooleanResultDto { Value = await _userManager.HasPasswordAsync(user!) });
         }       
 
 
