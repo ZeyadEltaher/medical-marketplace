@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using Medical.BLL.ViewModels.Home;
+using Medical.PL.ViewModels.Home;
 using Medical.PL.Attributes;
 using Microsoft.AspNetCore.Mvc;
 

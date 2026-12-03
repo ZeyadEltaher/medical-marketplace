@@ -1,15 +1,15 @@
-using Medical.BLL.ViewModels.UserRequest;
+using Medical.BLL.DTOs.UserRequest;
 using Medical.DAL.Entities;
 
 namespace Medical.BLL.Mappers;
 
 public static class UserRequestMapper
 {
-    public static RequestListViewModel ToRequestListViewModel(this LicenseTransferRequest? request)
+    public static RequestListDto ToRequestListDto(this LicenseTransferRequest? request)
     {
         if (request is null) return null!;
 
-        return new RequestListViewModel
+        return new RequestListDto
         {
             Id = request.Id,
             TradeName = request.License.TradeName,
@@ -23,11 +23,11 @@ public static class UserRequestMapper
         };
     }
 
-    public static RequestDetailsViewModel ToRequestDetailsViewModel(this LicenseTransferRequest? request)
+    public static RequestDetailsDto ToRequestDetailsDto(this LicenseTransferRequest? request)
     {
         if (request is null) return null!;
 
-        return new RequestDetailsViewModel
+        return new RequestDetailsDto
         {
             Id = request.Id,
             TradeName = request.License.TradeName,

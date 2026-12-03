@@ -3,14 +3,13 @@ using Medical.DAL.Repository;
 using Medical.DAL.Entities;
 using Medical.DAL.Context;
 using Medical.BLL.Mappers;
-using Medical.BLL.ViewModels;
-using Medical.BLL.ViewModels.UserProfile;
-using Medical.BLL.ResultModels.UserProfile;
+using Medical.BLL.DTOs.UserProfile;
+using Medical.BLL.DTOs.Common;
+using Medical.BLL.Results;
 using Microsoft.AspNetCore.Identity;
 using System.Data;
 using Microsoft.EntityFrameworkCore;
-using Medical.BLL.ViewModels.License;
-using Medical.BLL.Mapperss;
+using Medical.BLL.DTOs.License;
 using Medical.BLL.Infrastructure.Lock.Constants;
 using Medical.BLL.Infrastructure.Lock.Interfaces;
 
@@ -40,66 +39,58 @@ namespace Medical.BLL.Services
             _lockProvider = lockProvider;
         }
         
-        public async Task<ProfileEditViewModel?> GetProfileEditModelAsync(string userId)
+        public async Task<Result<ProfileEditDto>> GetProfileEditModelAsync(string userId)
         {
             UserProfile? profile = await _userProfileRepo.GetWithUserByUserIdAsync(userId);
 
             if (profile == null) 
             {
-                return null; 
+                return Result<ProfileEditDto>.Failure("Profile wasn't found.");
             }
 
-            return profile.ToProfileEditViewModel();
+            return Result<ProfileEditDto>.Success(profile.ToProfileEditDto());
         }
 
-        public async Task<ProfileDetailsViewModel?> GetProfileDetailsModelAsync(string userId)
+        public async Task<Result<ProfileDetailsDto>> GetProfileDetailsModelAsync(string userId)
         {
             UserProfile? profile = await _userProfileRepo.GetWithUserByUserIdAsync(userId);
 
             if (profile == null) 
             {
-                return null; 
+                return Result<ProfileDetailsDto>.Failure("Profile wasn't found.");
             }
 
-            return profile.ToProfileDetailsViewModel();
+            return Result<ProfileDetailsDto>.Success(profile.ToProfileDetailsDto());
         }
 
-        public async Task<List<LicenseListViewModel>> GetUserLicensesAsync(string userId)
+        public async Task<Result<List<LicenseListDto>>> GetUserLicensesAsync(string userId)
         {
             List<License> licenses = await _licenseRepo.GetByOwnerIdAsync(userId);
             
-            List<LicenseListViewModel> models = new List<LicenseListViewModel>();
+            List<LicenseListDto> models = new List<LicenseListDto>();
             
             foreach (License license in licenses)
             {
-                LicenseListViewModel model = license.ToLicenseListViewModel();
+                LicenseListDto model = license.ToLicenseListDto();
                 models.Add(model);
             }
 
-            return models;
+            return Result<List<LicenseListDto>>.Success(models);
         }
 
-        public async Task<bool> CheckCompletionByUserIdAsync(string userId)
+        public async Task<Result<BooleanResultDto>> CheckCompletionByUserIdAsync(string userId)
         {
             UserProfile? userProfile = await _userProfileRepo.GetByUserIdAsync(userId);
-            if (userProfile != null)
-            {
-                return userProfile.IsCompleted;
-            }
-            return false;
+            return Result<BooleanResultDto>.Success(new BooleanResultDto { Value = userProfile?.IsCompleted ?? false });
         }
 
-        public async Task<bool> CheckCompletionByEmailAsync(string email)
+        public async Task<Result<BooleanResultDto>> CheckCompletionByEmailAsync(string email)
         {
             UserProfile? userProfile = await _userProfileRepo.GetByEmailAsync(email);
-            if (userProfile != null)
-            {
-                return userProfile.IsCompleted;
-            }
-            return false;
+            return Result<BooleanResultDto>.Success(new BooleanResultDto { Value = userProfile?.IsCompleted ?? false });
         }
 
-        public async Task<ProfileEditResult> UpdateAsync(string userId, ProfileEditViewModel model, CancellationToken cancellationToken)
+        public async Task<Result> UpdateAsync(string userId, ProfileEditDto model, CancellationToken cancellationToken)
         {
             await using var userLock = await _lockProvider.TryAcquireAsync(
                 $"user:id:{userId}",
@@ -109,13 +100,13 @@ namespace Medical.BLL.Services
                 cancellationToken);
 
             if (userLock is null)
-                return ProfileEditResult.Failure(string.Empty, "Another update is currently in progress. Please try again.");
+                return Result.Failure(string.Empty, "Another update is currently in progress. Please try again.");
 
             ApplicationUser? user = await _userManager.FindByIdAsync(userId);
 
             if (user == null)
             {
-                return ProfileEditResult.Failure(string.Empty, "Operation was failed. Please try again later.");
+                return Result.Failure(string.Empty, "Operation was failed. Please try again later.");
             }
             
             int entries;
@@ -131,7 +122,7 @@ namespace Medical.BLL.Services
                     if (!setResult.Succeeded)
                     {
                         await transaction.RollbackAsync(CancellationToken.None);
-                        return ProfileEditResult.Failure(string.Empty, "Operation was failed. Please try again later.");
+                        return Result.Failure(string.Empty, "Operation was failed. Please try again later.");
                     }
 
                     UserProfile? existingProfile = await _userProfileRepo.GetByUserIdAsync(userId);
@@ -149,7 +140,7 @@ namespace Medical.BLL.Services
                     if (entries == 0) // Create or update profile did not succeed
                     {
                         await transaction.RollbackAsync(CancellationToken.None);
-                        return ProfileEditResult.Failure(string.Empty, "Operation was failed. Please try again later.");
+                        return Result.Failure(string.Empty, "Operation was failed. Please try again later.");
                     }
 
                     await transaction.CommitAsync(cancellationToken);
@@ -162,17 +153,17 @@ namespace Medical.BLL.Services
                 catch (Exception)
                 {
                     await transaction.RollbackAsync(CancellationToken.None);
-                    return ProfileEditResult.Failure(string.Empty, "An unexpected error occurred. Please try again later.");
+                    return Result.Failure(string.Empty, "An unexpected error occurred. Please try again later.");
                 }
         
                 await _signInManager.RefreshSignInAsync(user);
-                return ProfileEditResult.Success();
+                return Result.Success();
             });
         }
 
-        public async Task<bool> IsLicenseOwnerAsync(string licenseId, string ownerId)
+        public async Task<Result<BooleanResultDto>> IsLicenseOwnerAsync(string licenseId, string ownerId)
         {
-            return await _licenseRepo.LicenseExistsForUserAsync(licenseId, ownerId);
+            return Result<BooleanResultDto>.Success(new BooleanResultDto { Value = await _licenseRepo.LicenseExistsForUserAsync(licenseId, ownerId) });
         }
     }
 }

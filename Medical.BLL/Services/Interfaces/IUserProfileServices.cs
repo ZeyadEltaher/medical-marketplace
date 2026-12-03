@@ -1,17 +1,17 @@
-using Medical.BLL.ResultModels.UserProfile;
-using Medical.BLL.ViewModels.UserProfile;
-using Medical.BLL.ViewModels.License;
-using Medical.BLL.ViewModels;
+using Medical.BLL.Results;
+using Medical.BLL.DTOs.UserProfile;
+using Medical.BLL.DTOs.Common;
+using Medical.BLL.DTOs.License;
 
 namespace Medical.BLL.Services;
 
 public interface IUserProfileServices
 {
-    Task<ProfileEditViewModel?> GetProfileEditModelAsync(string userId);
-    Task<ProfileDetailsViewModel?> GetProfileDetailsModelAsync(string userId);
-    Task<bool> CheckCompletionByUserIdAsync(string userId);
-    Task<bool> CheckCompletionByEmailAsync(string userId);
-    Task<List<LicenseListViewModel>> GetUserLicensesAsync(string userId);
-    Task<ProfileEditResult> UpdateAsync(string userId, ProfileEditViewModel model, CancellationToken cancellationToken);
-    Task<bool> IsLicenseOwnerAsync(string licenseId, string ownerId);
+    Task<Result<ProfileEditDto>> GetProfileEditModelAsync(string userId);
+    Task<Result<ProfileDetailsDto>> GetProfileDetailsModelAsync(string userId);
+    Task<Result<BooleanResultDto>> CheckCompletionByUserIdAsync(string userId);
+    Task<Result<BooleanResultDto>> CheckCompletionByEmailAsync(string email);
+    Task<Result<List<LicenseListDto>>> GetUserLicensesAsync(string userId);
+    Task<Result> UpdateAsync(string userId, ProfileEditDto model, CancellationToken cancellationToken);
+    Task<Result<BooleanResultDto>> IsLicenseOwnerAsync(string licenseId, string ownerId);
 }

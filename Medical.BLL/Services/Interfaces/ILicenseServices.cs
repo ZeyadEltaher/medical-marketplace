@@ -1,25 +1,26 @@
-using Medical.BLL.ResultModels.License;
-using Medical.BLL.ViewModels.License;
+using Medical.BLL.Results;
+using Medical.BLL.DTOs.License;
+using Medical.BLL.DTOs.Common;
 using Medical.DAL.Identity;
 
 namespace Medical.BLL.Services;
 
 public interface ILicenseServices
 {
-    Task<LicenseRefreshCacheExpiryResult> RefreshCachedLicenseExpiryAsync(LicenseCreateViewModel model);
-    Task<LicenseCacheResult> CacheLicenseAsync(LicenseCreateViewModel model, string path);
-    Task<LicenseRestoreResult> RestoreLicenseAsync(string modelId);
-    Task<List<string>> GetProductNamesAsync();
-    Task<LicenseOwnerViewModel> GetLicenseOwnerAsync(string userName);
-    Task<List<LicenseListViewModel>> GetAllAsync();
-    Task<List<LicenseListViewModel>> GetPendingLicensesAsync();
-    Task<List<LicenseListViewModel>> GetApprovedLicensesAsync();
-    Task<List<LicenseListViewModel>> GetRejectedLicensesAsync();
-    Task<LicenseGetDetailsModelResult> GetLicenseDetailsModelAsync(string licenseId, string? userId = null, bool isAdmin = false);
-    Task<LicenseGetEditModelResult> GetLicenseEditModelAsync(string licenseId, string? userId = null, bool isAdmin = false);
-    Task<LicenseCreateResult> CreateAsync(LicenseCreateViewModel model, string ownerId, CancellationToken cancellationToken);
-    Task<LicenseEditResult> UpdateAsync(LicenseEditViewModel model, string licenseId, string userId, CancellationToken cancellationToken);
-    Task<LicenseDeleteResult> DeleteAsync(string licenseId, string userId, CancellationToken cancellationToken);
-    Task<LicenseApproveResult> ApproveLicenseAsync(string licenseId, CancellationToken cancellationToken);
-    Task<LicenseRejectResult> RejectLicenseAsync(string licenseId, CancellationToken cancellationToken);
+    Task<Result> RefreshCachedLicenseExpiryAsync(LicenseCreateDto model);
+    Task<Result> CacheLicenseAsync(LicenseCreateDto model, string path);
+    Task<Result<LicenseCreateDto>> RestoreLicenseAsync(string modelId);
+    Task<Result<ProductNamesDto>> GetProductNamesAsync();
+    Task<Result<LicenseOwnerDto>> GetLicenseOwnerAsync(string userName);
+    Task<Result<List<LicenseListDto>>> GetAllAsync();
+    Task<Result<List<LicenseListDto>>> GetPendingLicensesAsync();
+    Task<Result<List<LicenseListDto>>> GetApprovedLicensesAsync();
+    Task<Result<List<LicenseListDto>>> GetRejectedLicensesAsync();
+    Task<Result<LicenseDetailsDto>> GetLicenseDetailsModelAsync(string licenseId, string? userId = null, bool isAdmin = false);
+    Task<Result<LicenseEditDto>> GetLicenseEditModelAsync(string licenseId, string? userId = null, bool isAdmin = false);
+    Task<Result> CreateAsync(LicenseCreateDto model, string ownerId, CancellationToken cancellationToken);
+    Task<Result> UpdateAsync(LicenseEditDto model, string licenseId, string userId, CancellationToken cancellationToken);
+    Task<Result> DeleteAsync(string licenseId, string userId, CancellationToken cancellationToken);
+    Task<Result> ApproveLicenseAsync(string licenseId, CancellationToken cancellationToken);
+    Task<Result> RejectLicenseAsync(string licenseId, CancellationToken cancellationToken);
 }

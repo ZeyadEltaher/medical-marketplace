@@ -1,7 +1,8 @@
 using System.Security.Claims;
 using Medical.BLL.Services;
-using Medical.BLL.ViewModels.UserProfile;
-using Medical.BLL.ResultModels.UserProfile;
+using Medical.PL.ViewModels.UserProfile;
+using Medical.BLL.Results;
+using Medical.PL.Mappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -33,7 +34,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account", new {returnUrl});
             }
 
-            bool isCompleted = await _userProfileServices.CheckCompletionByUserIdAsync(userId!);
+            bool isCompleted = (await _userProfileServices.CheckCompletionByUserIdAsync(userId!)).Data?.Value ?? false;
 
             if (isCompleted)
             {
@@ -59,7 +60,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account", new {returnUrl});
             }
 
-            bool isCompleted = await _userProfileServices.CheckCompletionByUserIdAsync(userId!);
+            bool isCompleted = (await _userProfileServices.CheckCompletionByUserIdAsync(userId!)).Data?.Value ?? false;
 
             if (isCompleted)
             {
@@ -75,7 +76,7 @@ namespace Medical.PL.Controllers
                 return View("Complete", model);
             }
 
-            ProfileEditResult result = await _userProfileServices.UpdateAsync(userId, model, cancellationToken);
+            Result result = await _userProfileServices.UpdateAsync(userId, model.ToDto(), cancellationToken);
 
             if (!result.IsCompleted)
             {
@@ -102,14 +103,14 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            ProfileDetailsViewModel? model = await _userProfileServices.GetProfileDetailsModelAsync(userId);
+            ProfileDetailsViewModel? model = (await _userProfileServices.GetProfileDetailsModelAsync(userId)).Data?.ToViewModel();
 
             if (model == null)
             {
                 return RedirectToAction("Login", "Account");
             }
 
-            ViewBag.HasPassword = await _accountServices.HasPasswordAsync(userId);
+            ViewBag.HasPassword = (await _accountServices.HasPasswordAsync(userId)).Data?.Value;
 
             return View("Details", model); 
         }
@@ -125,7 +126,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            ProfileEditViewModel? model = await _userProfileServices.GetProfileEditModelAsync(userId);
+            ProfileEditViewModel? model = (await _userProfileServices.GetProfileEditModelAsync(userId)).Data?.ToViewModel();
 
             return View("Edit", model);
         }
@@ -147,7 +148,7 @@ namespace Medical.PL.Controllers
                 return View("Edit", model);
             }
 
-            ProfileEditResult result = await _userProfileServices.UpdateAsync(userId, model, cancellationToken);
+            Result result = await _userProfileServices.UpdateAsync(userId, model.ToDto(), cancellationToken);
 
             if (!result.IsCompleted)
             {

@@ -1,11 +1,11 @@
-using Medical.BLL.ResultModels.AdminDashboardd;
-using Medical.BLL.ViewModels.AdminDashboard;
+using Medical.BLL.Results;
+using Medical.BLL.DTOs.AdminDashboard;
 
 namespace Medical.BLL.Services.Interfaces
 {
-    public interface IAdminDashboradServices
+    public interface IAdminDashboardServices
     {
-        Task<List<UserListViewModel>> ListUsersAsync();
-        Task<UserGetDetailsModelResult> GetUserDetailsModelAsync(string userId);
+        Task<Result<List<UserListDto>>> ListUsersAsync();
+        Task<Result<UserDetailsDto>> GetUserDetailsModelAsync(string userId);
     }
 }

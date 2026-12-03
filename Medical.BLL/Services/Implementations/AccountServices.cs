@@ -9,8 +9,9 @@ using Medical.DAL.Entities;
 using Medical.DAL.Context;
 using Medical.BLL.Helpers;
 using Medical.BLL.Mappers;
-using Medical.BLL.ViewModels.Account;
-using Medical.BLL.ResultModels.Account;
+using Medical.BLL.DTOs.Account;
+using Medical.BLL.DTOs.Common;
+using Medical.BLL.Results;
 using Medical.BLL.Infrastructure.Lock.Constants;
 using Medical.BLL.Infrastructure.Lock.Interfaces;
 
@@ -42,7 +43,7 @@ namespace Medical.BLL.Services.Implementations
         }
 
 
-        public async Task<RegisterResult> RegisterAsync(RegisterViewModel model, CancellationToken cancellationToken)
+        public async Task<Result<RegisterResultDto>> RegisterAsync(RegisterDto model, CancellationToken cancellationToken)
         {
             ApplicationUser? user;
             Dictionary<string, List<string>> errors = new ();
@@ -51,7 +52,7 @@ namespace Medical.BLL.Services.Implementations
             if (user != null && user.EmailConfirmed)
             {
                 errors[nameof(model.Email)] = new List<string> {"An account with this email already exists. Please sign in instead."};
-                return RegisterResult.Failure(errors);
+                return Result<RegisterResultDto>.ValidationFailure(errors);
             }
 
             if (user == null)
@@ -70,7 +71,7 @@ namespace Medical.BLL.Services.Implementations
                         {
                             await transaction.RollbackAsync(CancellationToken.None);
                             errors = resultCreateUser.AddErrors();
-                            return RegisterResult.Failure(errors);
+                            return Result<RegisterResultDto>.ValidationFailure(errors);
                         }
 
                         IdentityResult resultAddRole = await _userManager.AddToRoleAsync(user, RoleName.User.ToString());
@@ -78,12 +79,12 @@ namespace Medical.BLL.Services.Implementations
                         {
                             await transaction.RollbackAsync(CancellationToken.None);
                             errors = resultAddRole.AddErrors();
-                            return RegisterResult.Failure(errors);
+                            return Result<RegisterResultDto>.ValidationFailure(errors);
                         }
 
                         await transaction.CommitAsync(cancellationToken);
                         string token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-                        return RegisterResult.Success(user.Id, token);
+                        return Result<RegisterResultDto>.Success(new RegisterResultDto { UserId = user.Id, Token = token });
                     }
                     catch (OperationCanceledException)
                     {
@@ -94,78 +95,72 @@ namespace Medical.BLL.Services.Implementations
                     {
                         await transaction.RollbackAsync(CancellationToken.None);
                         errors[string.Empty] = new List<string> {"An unexpected error occurred. Please try again later."};
-                        return RegisterResult.Failure(errors);
+                        return Result<RegisterResultDto>.ValidationFailure(errors);
                     }  
                 });         
             }
 
             string token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            return RegisterResult.Success(user.Id, token);
+            return Result<RegisterResultDto>.Success(new RegisterResultDto { UserId = user.Id, Token = token });
         }
 
 
-        public async Task<IdentityResult> ConfirmEmailAsync(string userId, string token)
+        public async Task<Result> ConfirmEmailAsync(string userId, string token)
         {
             ApplicationUser? user = await _userManager.FindByIdAsync(userId);
-            return await _userManager.ConfirmEmailAsync(user!, token);
+            IdentityResult result = await _userManager.ConfirmEmailAsync(user!, token);
+            return result.Succeeded ? Result.Success() : Result.Failure(string.Join("; ", result.Errors.Select(error => error.Description)));
         }
 
 
-        public async Task<LoginResult> LoginAsync(LoginViewModel model)
+        public async Task<Result> LoginAsync(LoginDto model)
         {
             ApplicationUser? user = await _userManager.FindByEmailAsync(model.Email!);
 
             if (user == null)
             {
                 _passwordHasher.HashPassword(new ApplicationUser(), "DummyPassword123!");
-                return LoginResult.Failure(string.Empty, "Invalid email or password.");
+                return Result.Failure(string.Empty, "Invalid email or password.");
             }
 
             bool IsEmailConfirmed = await _userManager.IsEmailConfirmedAsync(user);
 
             if (!IsEmailConfirmed)
             {
-                return LoginResult.Failure(string.Empty, "Invalid email or password.");
+                return Result.Failure(string.Empty, "Invalid email or password.");
             }
 
             SignInResult result = await _signInManager.PasswordSignInAsync(user, model.Password, isPersistent: model.RememberMe, lockoutOnFailure: true);
 
             if (result.IsLockedOut)
             {
-                return LoginResult.Failure(string.Empty, "Too many failed attempts. Please try again later.");
+                return Result.Failure(string.Empty, "Too many failed attempts. Please try again later.");
             }
 
             if (!result.Succeeded)
             {
-                return LoginResult.Failure(string.Empty, "Invalid email or password.");
+                return Result.Failure(string.Empty, "Invalid email or password.");
             }
 
             user.LastLoginAt = DateTime.UtcNow;
             await _userManager.UpdateAsync(user);
-            return LoginResult.Success();
+            return Result.Success();
         }
 
-
-        public async Task<AuthenticationProperties> ExternalLoginAsync(string provider, string redirectUrl)
-        {
-            return _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
-        }
-
-
-        public async Task<ExternalLoginResult> ExternalLoginCallbackAsync(CancellationToken cancellationToken)
+public async Task<Result> ExternalLoginCallbackAsync(CancellationToken cancellationToken)
         {
             ExternalLoginInfo info = await _signInManager.GetExternalLoginInfoAsync();
 
             if (info == null)
             {
-                return ExternalLoginResult.Failure("Error loading external login information.");
+                return Result.Failure("Error loading external login information.");
             }
 
             string? email = info.Principal.FindFirstValue(ClaimTypes.Email);
             
             if (string.IsNullOrEmpty(email))
             {
-                return ExternalLoginResult.Failure("Email claim was not provided by the external login provider.");
+                return Result.Failure("Email claim was not provided by the external login provider.");
             }
 
             string normalizedEmail = email.Trim().ToUpperInvariant();
@@ -178,7 +173,7 @@ namespace Medical.BLL.Services.Implementations
                 cancellationToken);
 
             if (accountLock is null)
-                return ExternalLoginResult.Failure("The account is currently being processed. Please try again.");
+                return Result.Failure("The account is currently being processed. Please try again.");
 
             var strategy = _context.Database.CreateExecutionStrategy();
 
@@ -199,10 +194,10 @@ namespace Medical.BLL.Services.Implementations
                         if (!updateLastLoginResult.Succeeded)
                         {
                             await transaction.RollbackAsync(CancellationToken.None);
-                            return ExternalLoginResult.Failure($"Failed to confirm email {user.Email}.");
+                            return Result.Failure($"Failed to confirm email {user.Email}.");
                         }
                         await transaction.CommitAsync(cancellationToken); // early return
-                        return ExternalLoginResult.Success();
+                        return Result.Success();
                     }
 
                     // (login not exists) => because of (user not exists)
@@ -214,14 +209,14 @@ namespace Medical.BLL.Services.Implementations
                         if (!createUserResult.Succeeded)
                         {
                             await transaction.RollbackAsync(CancellationToken.None);
-                            return ExternalLoginResult.Failure($"Failed to create an account from {info.LoginProvider}."); 
+                            return Result.Failure($"Failed to create an account from {info.LoginProvider}."); 
                         }
 
                         IdentityResult addRoleResult = await _userManager.AddToRoleAsync(user, RoleName.User.ToString());
                         if (!addRoleResult.Succeeded)
                         {
                             await transaction.RollbackAsync(CancellationToken.None);
-                            return ExternalLoginResult.Failure("Falied to assign role to the account.");
+                            return Result.Failure("Falied to assign role to the account.");
                         }
 
                         UserProfile newProfile = new UserProfile { UserId = user.Id } ;
@@ -236,7 +231,7 @@ namespace Medical.BLL.Services.Implementations
                         if (!confirmEmailResult.Succeeded)
                         {
                             await transaction.RollbackAsync(CancellationToken.None);
-                            return ExternalLoginResult.Failure($"Failed to confirm email {user.Email}.");
+                            return Result.Failure($"Failed to confirm email {user.Email}.");
                         }
                     }
 
@@ -245,11 +240,11 @@ namespace Medical.BLL.Services.Implementations
                     if (!addLoginResult.Succeeded)
                     {
                         await transaction.RollbackAsync(CancellationToken.None);
-                        return ExternalLoginResult.Failure($"Failed to add login from {info.LoginProvider}.");
+                        return Result.Failure($"Failed to add login from {info.LoginProvider}.");
                     }
                     await transaction.CommitAsync(cancellationToken);
                     await _signInManager.SignInAsync(user, isPersistent: false);
-                    return ExternalLoginResult.Success();
+                    return Result.Success();
                 }
                 
                 catch (OperationCanceledException)
@@ -261,42 +256,44 @@ namespace Medical.BLL.Services.Implementations
                 catch (Exception)
                 {
                     await transaction.RollbackAsync(CancellationToken.None);
-                    return ExternalLoginResult.Failure("An unexpected error occurred. Please try again later.");
+                    return Result.Failure("An unexpected error occurred. Please try again later.");
                 }
             });
         }
 
 
-        public async Task LogoutAsync(ClaimsPrincipal User)
+        public async Task<Result> LogoutAsync(ClaimsPrincipal User)
         {
             if (_signInManager.IsSignedIn(User))
             {
                 await _signInManager.SignOutAsync();
             }
+            return Result.Success();
         }
         
 
-        public async Task<bool> HasPasswordAsync(string id)
+        public async Task<Result<BooleanResultDto>> HasPasswordAsync(string id)
         {
             ApplicationUser? user = await _userManager.FindByIdAsync(id);
-            return await _userManager.HasPasswordAsync(user!);
+            return Result<BooleanResultDto>.Success(new BooleanResultDto { Value = await _userManager.HasPasswordAsync(user!) });
         }       
 
 
-        public async Task<IdentityResult> AddPasswordAsync(string id, AddPasswordViewModel model)
+        public async Task<Result> AddPasswordAsync(string id, AddPasswordDto model)
         {
             ApplicationUser? user = await _userManager.FindByIdAsync(id);
-            return await _userManager.AddPasswordAsync(user!, model.NewPassword);
+            IdentityResult result = await _userManager.AddPasswordAsync(user!, model.NewPassword);
+            return result.Succeeded ? Result.Success() : Result.Failure(string.Join("; ", result.Errors.Select(error => error.Description)));
         }
 
 
-        public async Task<ChangePasswordResult> ChangePasswordAsync(string id, ChangePasswordViewModel model)
+        public async Task<Result> ChangePasswordAsync(string id, ChangePasswordDto model)
         {
             ApplicationUser? user = await _userManager.FindByIdAsync(id);
 
             if (user is null)
             { 
-                return ChangePasswordResult.Failure(string.Empty, "No such an account");
+                return Result.Failure(string.Empty, "No such an account");
             }
 
             IdentityResult result = await _userManager.ChangePasswordAsync(user, model.CurrentPassword!, model.NewPassword!);
@@ -307,13 +304,13 @@ namespace Medical.BLL.Services.Implementations
                 string firstErrorDescription = result.Errors.First().Description;
                 if (firstErrorCode == "PasswordMismatch")
                 {
-                    return ChangePasswordResult.Failure(nameof(model.CurrentPassword), firstErrorDescription);
+                    return Result.Failure(nameof(model.CurrentPassword), firstErrorDescription);
                 }
-                return ChangePasswordResult.Failure(nameof(model.NewPassword), firstErrorDescription);
+                return Result.Failure(nameof(model.NewPassword), firstErrorDescription);
             }
             
             await _signInManager.RefreshSignInAsync(user);
-            return ChangePasswordResult.Success();
+            return Result.Success();
         }
     }
 }

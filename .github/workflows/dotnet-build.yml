@@ -1,0 +1,34 @@
+name: .NET Build & Business Regression Tests
+
+on:
+  push:
+    branches:
+      - master
+      - refactor/bll-dto-result-mappers
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore Medical.slnx
+
+      - name: Build
+        run: dotnet build Medical.slnx --configuration Release --no-restore
+
+      - name: Run business logic regression tests
+        run: dotnet test Medical.BLL.Tests/Medical.BLL.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal"

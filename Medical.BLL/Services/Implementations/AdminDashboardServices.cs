@@ -1,47 +1,47 @@
 using Medical.DAL.Identity;
 using Medical.BLL.Mappers;
 using Medical.BLL.Services.Interfaces;
-using Medical.BLL.ViewModels.AdminDashboard;
+using Medical.BLL.DTOs.AdminDashboard;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Medical.BLL.ResultModels.AdminDashboardd;
+using Medical.BLL.Results;
 using Microsoft.Extensions.Logging;
-using Medical.BLL.Constants;
+using Medical.BLL.Common;
 
 namespace Medical.BLL.Services.Implementations
 {
-    public class AdminDashboradServices : IAdminDashboradServices
+    public class AdminDashboardServices : IAdminDashboardServices
     {
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly ILogger<AdminDashboradServices> _logger;
+        private readonly ILogger<AdminDashboardServices> _logger;
 
-        public AdminDashboradServices(
+        public AdminDashboardServices(
             UserManager<ApplicationUser> userManager, 
-            ILogger<AdminDashboradServices> logger
+            ILogger<AdminDashboardServices> logger
         ){
             _userManager = userManager;
             _logger = logger;
         }
 
-        public async Task<List<UserListViewModel>> ListUsersAsync()
+        public async Task<Result<List<UserListDto>>> ListUsersAsync()
         {
             List<ApplicationUser> users = await _userManager.Users
                 .Where(x => x.EmailConfirmed == true)
                 .Include(x => x.Profile)
                 .ToListAsync();
 
-            List<UserListViewModel> models = new();
+            List<UserListDto> models = new();
             
             foreach (ApplicationUser user in users) 
             { 
-                UserListViewModel model = user.ToUserListViewModel(); 
+                UserListDto model = user.ToUserListDto(); 
                 models.Add(model); 
             }
 
-            return models; 
+            return Result<List<UserListDto>>.Success(models); 
         }
 
-        public async Task<UserGetDetailsModelResult> GetUserDetailsModelAsync(string userId)
+        public async Task<Result<UserDetailsDto>> GetUserDetailsModelAsync(string userId)
         {
             try
             {
@@ -52,11 +52,11 @@ namespace Medical.BLL.Services.Implementations
 
                 if (user == null)
                 {
-                    return UserGetDetailsModelResult.Failure("User wasn't found.", AdminFailureReason.UserNotFound);
+                    return Result<UserDetailsDto>.Failure("User wasn't found.", AdminFailureReason.UserNotFound);
                 }
 
-                UserDetailsViewModel model = user.ToUserDetailsViewModel();
-                return UserGetDetailsModelResult.Success(model);
+                UserDetailsDto model = user.ToUserDetailsDto();
+                return Result<UserDetailsDto>.Success(model);
             }
 
             catch (Exception ex)
@@ -67,7 +67,7 @@ namespace Medical.BLL.Services.Implementations
                     userId
                 );
 
-                return UserGetDetailsModelResult.Failure("Something went wrong while retrieving the user. Please try again later.");
+                return Result<UserDetailsDto>.Failure("Something went wrong while retrieving the user. Please try again later.");
             }  
         }
     }

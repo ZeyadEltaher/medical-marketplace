@@ -1,15 +1,15 @@
-using Medical.BLL.ViewModels.AdminDashboard;
+using Medical.BLL.DTOs.AdminDashboard;
 using Medical.DAL.Identity;
 
 namespace Medical.BLL.Mappers
 {
     public static class AdminDashboardMapper
     {
-        public static UserListViewModel ToUserListViewModel(this ApplicationUser user)
+        public static UserListDto ToUserListDto(this ApplicationUser user)
         {
             if (user is null) return null!;
 
-            return new UserListViewModel
+            return new UserListDto
             {
                 Id = user.Id,
                 UserName = user.UserName!,
@@ -23,11 +23,11 @@ namespace Medical.BLL.Mappers
             };
         }
 
-        public static UserDetailsViewModel ToUserDetailsViewModel(this ApplicationUser user)
+        public static UserDetailsDto ToUserDetailsDto(this ApplicationUser user)
         {
             if (user is null) return null!;
 
-            return new UserDetailsViewModel
+            return new UserDetailsDto
             {
                 // Account
                 Id = user.Id,

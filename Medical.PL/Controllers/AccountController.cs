@@ -1,7 +1,11 @@
-﻿using Medical.BLL.ResultModels.Account;
+﻿using Medical.BLL.Results;
+using Medical.BLL.DTOs.Account;
+using Medical.BLL.Infrastructure.Email;
 using Medical.BLL.Services;
-using Medical.BLL.ViewModels.Account;
+using Medical.PL.ViewModels.Account;
 using Medical.PL.Attributes;
+using Medical.PL.Mappers;
+using Medical.DAL.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -17,14 +21,18 @@ namespace Medical.PL.Controllers
         private readonly IEmailServices _emailServices;
         private readonly IAccountServices _accountServices;
         private readonly IUserProfileServices _userProfileServices;
+        private readonly SignInManager<ApplicationUser> _signInManager;
         public AccountController(
             IEmailServices emailServices,
             IAccountServices accountServices,
-            IUserProfileServices userProfileServices
-        ){
+            IUserProfileServices userProfileServices,
+            SignInManager<ApplicationUser> signInManager
+        )
+        {
             _emailServices = emailServices;
             _accountServices = accountServices;
             _userProfileServices = userProfileServices;
+            _signInManager = signInManager;
         }
 
 
@@ -39,7 +47,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account", new {returnUrl});
             }
 
-            bool isCompleted = await _userProfileServices.CheckCompletionByUserIdAsync(userId!);
+            bool isCompleted = (await _userProfileServices.CheckCompletionByUserIdAsync(userId!)).Data?.Value ?? false;
 
             if (!isCompleted)
             {
@@ -78,7 +86,7 @@ namespace Medical.PL.Controllers
                 return View("Register", model);
             }
 
-            RegisterResult registerResult = await _accountServices.RegisterAsync(model, cancellationToken);
+            Result<RegisterResultDto> registerResult = await _accountServices.RegisterAsync(model.ToDto(), cancellationToken);
 
             if (!registerResult.IsSuccess)
             {
@@ -93,8 +101,8 @@ namespace Medical.PL.Controllers
                 return View("Register", model);
             }
 
-            string userId = registerResult.UserId;
-            string token = registerResult.Token;
+            string userId = registerResult.Data!.UserId;
+            string token = registerResult.Data!.Token;
             string? confirmationLink = Url.Action
             (
                 "ConfirmEmail",
@@ -140,9 +148,9 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            IdentityResult result = await _accountServices.ConfirmEmailAsync(userId, token);
+            Result result = await _accountServices.ConfirmEmailAsync(userId, token);
 
-            if (!result.Succeeded)
+            if (!result.IsSuccess)
             {
                 return View("EmailConfirmationFailed");
             }
@@ -179,7 +187,7 @@ namespace Medical.PL.Controllers
                 return View("Login", model);
             }
 
-            LoginResult loginResult = await _accountServices.LoginAsync(model);
+            Result loginResult = await _accountServices.LoginAsync(model.ToDto());
 
             if (!loginResult.IsSuccess)
             {
@@ -202,7 +210,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("RedirectAfterAuthentication", "Account", new {returnUrl});
             }
             string? redirectUrl = Url.Action("ExternalLoginCallback", "Account", new {returnUrl});
-            AuthenticationProperties properties = await _accountServices.ExternalLoginAsync(provider, redirectUrl!);
+            var properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl!);
             return Challenge(properties, provider);
         }
 
@@ -217,7 +225,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account", new {returnUrl});
             }
 
-            ExternalLoginResult result = await _accountServices.ExternalLoginCallbackAsync(cancellationToken);
+            Result result = await _accountServices.ExternalLoginCallbackAsync(cancellationToken);
 
             if (!result.IsSuccess)
             {
@@ -262,9 +270,9 @@ namespace Medical.PL.Controllers
                 return View("AddPassword", model);
             }
 
-            IdentityResult result = await _accountServices.AddPasswordAsync(userId, model);
+            Result result = await _accountServices.AddPasswordAsync(userId, model.ToDto());
 
-            if (!result.Succeeded)
+            if (!result.IsSuccess)
             {
                 ModelState.AddModelError(string.Empty, "Failed to add a new password.");
                 return View("AddPassword", model);
@@ -306,7 +314,7 @@ namespace Medical.PL.Controllers
                 return View("ChangePassword", model);
             }
 
-            ChangePasswordResult result = await _accountServices.ChangePasswordAsync(id, model);
+            Result result = await _accountServices.ChangePasswordAsync(id, model.ToDto());
 
             if (!result.IsSuccess)
             {

@@ -4,12 +4,17 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Medical.PL.Options;
 using Medical.PL.Middlewares;
+using Medical.PL.Infrastructure.Files;
+using Medical.PL.Infrastructure.Email;
+using Medical.BLL.Infrastructure.Files;
 using Medical.DAL.Context;
 using Medical.DAL.Identity;
 using Medical.DAL.Repository;
+using Medical.BLL.DTOs.Search;
 using Medical.DAL.Repositories;
 using Medical.BLL.Services.Interfaces;
 using Medical.BLL.Services.Implementations;
+using Medical.BLL.Infrastructure.Email;
 using Medical.BLL.Services;
 using Medical.BLL.Infrastructure.Cache.Implementations;
 using Medical.BLL.Infrastructure.Lock.Implementations;
@@ -117,18 +122,23 @@ builder.Services.ConfigureApplicationCookie(options => {
 
 
 builder.Services.AddScoped<IdentitySeeder>();
+builder.Services.AddScoped<ILicenseDocumentStorage, PhysicalLicenseDocumentStorage>();
 
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<ILicenseRepository, LicenseRepository>();
+builder.Services.AddScoped<ILicenseSearchRepository, LicenseSearchRepository>();
 builder.Services.AddScoped<IUserProfileRepository, UserProfileRepository>();
 builder.Services.AddScoped<ILicenseTransferRequestRepository, LicenseTransferRequestRepository>();
 
-builder.Services.AddScoped<IEmailServices, EmailServices>();
+builder.Services.AddScoped<IEmailServices, SmtpEmailServices>();
 builder.Services.AddScoped<IAccountServices, AccountServices>();
 builder.Services.AddScoped<ILicenseServices, LicenseServices>();
+builder.Services.AddScoped<LicenseSearchEngine>();
+builder.Services.AddScoped<IMarketplaceSearchServices, MarketplaceSearchServices>();
+builder.Services.AddScoped<IAdminLicenseSearchServices, AdminLicenseSearchServices>();
 builder.Services.AddScoped<IUserProfileServices, UserProfileServices>();
 builder.Services.AddScoped<IUserRequestServices, UserRequestServices>();
-builder.Services.AddScoped<IAdminDashboradServices, AdminDashboradServices>();
+builder.Services.AddScoped<IAdminDashboardServices, AdminDashboardServices>();
 
 // Distributed Cache
 builder.Services.AddScoped<IDistributedCache, RedisCache>();

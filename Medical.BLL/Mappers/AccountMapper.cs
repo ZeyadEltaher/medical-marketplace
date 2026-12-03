@@ -1,4 +1,4 @@
-﻿using Medical.BLL.ViewModels.Account;
+﻿using Medical.BLL.DTOs.Account;
 using Medical.DAL.Identity;
 using Medical.BLL.Helpers;
 
@@ -6,7 +6,7 @@ namespace Medical.BLL.Mappers
 {
     public static class AccountMapper
     {
-        public static ApplicationUser ToIdentityUser(this RegisterViewModel model)
+        public static ApplicationUser ToIdentityUser(this RegisterDto model)
         {
             if (model == null)
             {
