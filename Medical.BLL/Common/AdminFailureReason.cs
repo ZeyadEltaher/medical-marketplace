@@ -1,4 +1,4 @@
-namespace Medical.BLL.Constants
+namespace Medical.BLL.Common
 {
     public enum AdminFailureReason
     {

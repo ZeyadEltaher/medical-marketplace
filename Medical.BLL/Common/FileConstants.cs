@@ -1,6 +1,6 @@
 using System.Reflection.Metadata;
 
-namespace Medical.BLL.Constants
+namespace Medical.BLL.Common
 {
     public static class FileConstants
     {
