@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Medical.DAL.Repository;
@@ -49,12 +48,12 @@ namespace Medical.BLL.Services
             if (model.LicenseDocument is not null)
             {
                 // New file uploaded: save its metadata on the model and its bytes in Redis.
-                byte[] bytes = await model.LicenseDocument.ConvertToBytesAsync();
+                byte[] bytes = model.LicenseDocument.Content;
                 await _cache.StringSetBytesAsync(documentKey, bytes, expiry);
                 model.UpdateFileMetaData();
             }
 
-            // IFormFile cannot be serialized to JSON, and ProductsNames is reloaded
+            // The uploaded file bytes are stored separately, and ProductsNames is reloaded
             // from the database each time, so clear both before caching the model.
             model.LicenseDocument = null; 
             model.ProductsNames = [];
@@ -388,10 +387,10 @@ namespace Medical.BLL.Services
                     return Result.Failure(nameof(model.LicenseCategory), "The selected category wasn't found.", LicenseFailureReason.InvalidModel);
                 }
 
-                if (model.NewLicenseDocument is IFormFile file)
+                if (model.NewLicenseDocument is not null)
                 {
                     oldFileName = license.LicenseDocument;
-                    newFileName = await LicenseDocumentStorage.WriteFileAsync(file);   
+                    newFileName = await LicenseDocumentStorage.WriteFileAsync(model.NewLicenseDocument);
                 }
 
                 license.MapExistingLicense(model, productId, newFileName);

@@ -1,32 +1,10 @@
 using Medical.BLL.Common;
 using Medical.BLL.DTOs.License;
-using Microsoft.AspNetCore.Http;
 
 namespace Medical.BLL.Helpers
 {
     public static class LicenseHelper
     {
-        public static async Task<byte[]> ConvertToBytesAsync(this IFormFile? file)
-        {
-            if (file == null)
-            {
-                return [];
-            }
-
-            if (file.Length == 0)
-            {
-                return [];
-            }
-
-            byte[] fileBytes = new byte[file.Length];
-
-            await using Stream stream = file.OpenReadStream();
-            
-            await stream.ReadExactlyAsync(fileBytes, 0, (int)file.Length);
-
-            return fileBytes;
-        }
-
         public static CachedDocumentStatus CheckCachedDocumentStatus(this LicenseCreateDto model, byte[]? documentBytes)
         {
             // Missing means it expired (10 minutes),

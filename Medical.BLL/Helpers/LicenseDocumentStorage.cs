@@ -1,47 +1,35 @@
-using Microsoft.AspNetCore.Http;
+using Medical.BLL.DTOs.Common;
 
-namespace Medical.BLL.Helpers
+namespace Medical.BLL.Helpers;
+
+public static class LicenseDocumentStorage
 {
-    public static class LicenseDocumentStorage
+    public static async Task<string> WriteFileAsync(UploadedFileDto file)
     {
-        public static async Task<string> WriteFileAsync(IFormFile file)
-        {
-            string extension = Path.GetExtension(file.FileName);
+        string extension = Path.GetExtension(file.FileName);
+        string fileName = $"{Guid.NewGuid()}{extension}";
+        string filePath = Path.Combine("wwwroot", "uploads", fileName);
 
-            string fileName = $"{Guid.NewGuid()}{extension}";
+        await File.WriteAllBytesAsync(filePath, file.Content);
+        return fileName;
+    }
 
-            string filePath = Path.Combine("wwwroot", "uploads", fileName);
+    public static async Task<string> WriteBytesAsync(byte[] data, string originalFileName)
+    {
+        string extension = Path.GetExtension(originalFileName);
+        string fileName = $"{Guid.NewGuid()}{extension}";
+        string filePath = Path.Combine("wwwroot", "uploads", fileName);
 
-            using var stream = new FileStream(filePath, FileMode.Create);
+        await File.WriteAllBytesAsync(filePath, data);
+        return fileName;
+    }
 
-            await file.CopyToAsync(stream);
+    public static Task DeleteFileAsync(string fileName)
+    {
+        string filePath = Path.Combine("wwwroot", "uploads", fileName);
+        if (File.Exists(filePath))
+            File.Delete(filePath);
 
-            return fileName;
-        }
-
-        public static async Task<string> WriteBytesAsync(byte[] data, string originalFileName)
-        {
-            string extension = Path.GetExtension(originalFileName);
-
-            string fileName = $"{Guid.NewGuid()}{extension}";
-            
-            string filePath = Path.Combine("wwwroot", "uploads", fileName);
-
-            await File.WriteAllBytesAsync(filePath, data);
-
-            return fileName;
-        }
-    
-        public static Task DeleteFileAsync(string fileName)
-        {
-            string filePath = Path.Combine("wwwroot", "uploads", fileName);
-
-            if (File.Exists(filePath))
-            {
-                File.Delete(filePath);
-            }
-
-            return Task.CompletedTask;
-        }
+        return Task.CompletedTask;
     }
 }

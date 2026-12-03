@@ -1,5 +1,5 @@
 using Medical.DAL.Constants;
-using Microsoft.AspNetCore.Http;
+using Medical.BLL.DTOs.Common;
 
 namespace Medical.BLL.DTOs.License;
 
@@ -19,7 +19,7 @@ public class LicenseEditDto
 
     public string? CurrentLicenseDocument { get; set; }
 
-    public IFormFile? NewLicenseDocument { get; set; }
+    public UploadedFileDto? NewLicenseDocument { get; set; }
 
     public LicenseStatus? LicenseStatus { get; set; }
     

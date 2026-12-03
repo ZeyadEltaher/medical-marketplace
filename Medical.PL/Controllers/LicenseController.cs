@@ -93,7 +93,7 @@ namespace Medical.PL.Controllers
                 if (model.LicenseDocument is not null)
                 {
                     // New file → replace and cache the file and refresh the whole draft.
-                    LicenseCreateDto dto = model.ToDto();
+                    LicenseCreateDto dto = await model.ToDtoAsync();
                     Result cacheResult = await _licenseServices.CacheLicenseAsync(dto, Request.Path);
                     dto.ApplyTo(model);
                     if (!cacheResult.IsCompleted)
@@ -104,7 +104,7 @@ namespace Medical.PL.Controllers
                 else if (model.CachedDocumentFileName is not null) // %100 there is an already cached document.
                 {
                     // No new file → check and refresh the existing cached document.
-                    LicenseCreateDto dto = model.ToDto();
+                    LicenseCreateDto dto = await model.ToDtoAsync();
                     Result refreshResult = await _licenseServices.RefreshCachedLicenseExpiryAsync(dto);
                     dto.ApplyTo(model);
                     if (!refreshResult.IsCompleted)
@@ -123,7 +123,7 @@ namespace Medical.PL.Controllers
             // redirected back to Create?modelId=... where the data is restored (GET action).
             if (userId == null)
             {
-                LicenseCreateDto dto = model.ToDto();
+                LicenseCreateDto dto = await model.ToDtoAsync();
                 Result cacheResult = await _licenseServices.CacheLicenseAsync(dto, Request.Path);
                 dto.ApplyTo(model);
                 string? returnUrl = cacheResult.ReturnUrl;
@@ -136,7 +136,7 @@ namespace Medical.PL.Controllers
             // Same idea as PATH 2: cache, redirect to complete the profile, then return.
             if (!isCompleted)
             {
-                LicenseCreateDto dto = model.ToDto();
+                LicenseCreateDto dto = await model.ToDtoAsync();
                 Result cacheResult = await _licenseServices.CacheLicenseAsync(dto, Request.Path);
                 dto.ApplyTo(model);
                 string? returnUrl = cacheResult.ReturnUrl;
@@ -146,7 +146,7 @@ namespace Medical.PL.Controllers
             // PATH 4: Everything is ready, try to create the license.
             // CreateAsync reads the file either from the posted form (new file)
             // or from Redis (file cached earlier) using the ModelId.
-            LicenseCreateDto createDto = model.ToDto();
+            LicenseCreateDto createDto = await model.ToDtoAsync();
             Result result = await _licenseServices.CreateAsync(createDto, userId, cancellationToken);
             createDto.ApplyTo(model);
 
@@ -161,7 +161,7 @@ namespace Medical.PL.Controllers
                     return View("Create", model);
                 }
 
-                LicenseCreateDto dto = model.ToDto();
+                LicenseCreateDto dto = await model.ToDtoAsync();
                 Result cacheResult = await _licenseServices.CacheLicenseAsync(dto, Request.Path);
                 dto.ApplyTo(model);
                 if (!cacheResult.IsCompleted)

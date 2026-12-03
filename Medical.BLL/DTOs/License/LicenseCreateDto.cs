@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Http;
+using Medical.BLL.DTOs.Common;
 using Medical.DAL.Constants;
 
 namespace Medical.BLL.DTOs.License;
@@ -16,7 +16,7 @@ public class LicenseCreateDto
     public DateOnly ExpiryDate { get; set; }
     public string CurrentOwnerCompany { get; set; } = string.Empty;
     public decimal AskingPrice { get; set; }
-    public IFormFile? LicenseDocument { get; set; }
+    public UploadedFileDto? LicenseDocument { get; set; }
 
     public string? CachedDocumentFileName { get; set; }
 

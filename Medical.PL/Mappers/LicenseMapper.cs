@@ -1,37 +1,55 @@
+using Medical.BLL.DTOs.Common;
 using Medical.BLL.DTOs.License;
 using Medical.PL.ViewModels.License;
+using Microsoft.AspNetCore.Http;
 
 namespace Medical.PL.Mappers;
 
 public static class LicenseMapper
 {
-    public static LicenseCreateDto ToDto(this LicenseCreateViewModel model) => new()
+    public static async Task<LicenseCreateDto> ToDtoAsync(this LicenseCreateViewModel model) => new()
     {
         ModelId = model.ModelId, LicenseCategory = model.LicenseCategory, TradeName = model.TradeName,
         ProductName = model.ProductName, ActiveIngredients = model.ActiveIngredients, DosageForm = model.DosageForm,
         RegistrationNumber = model.RegistrationNumber, IssueDate = model.IssueDate, ExpiryDate = model.ExpiryDate,
         CurrentOwnerCompany = model.CurrentOwnerCompany, AskingPrice = model.AskingPrice,
-        LicenseDocument = model.LicenseDocument, CachedDocumentFileName = model.CachedDocumentFileName,
-        ProductsNames = model.ProductsNames
+        LicenseDocument = await ToUploadedFileAsync(model.LicenseDocument),
+        CachedDocumentFileName = model.CachedDocumentFileName, ProductsNames = model.ProductsNames
     };
 
     public static void ApplyTo(this LicenseCreateDto dto, LicenseCreateViewModel model)
     {
         model.ModelId = dto.ModelId;
         model.CachedDocumentFileName = dto.CachedDocumentFileName;
-        model.LicenseDocument = dto.LicenseDocument;
         model.ProductsNames = dto.ProductsNames;
     }
 
-    public static LicenseEditDto ToDto(this LicenseEditViewModel model) => new()
+    public static async Task<LicenseEditDto> ToDtoAsync(this LicenseEditViewModel model) => new()
     {
         Id = model.Id, LicenseCategory = model.LicenseCategory, TradeName = model.TradeName,
         ProductName = model.ProductName, ActiveIngredients = model.ActiveIngredients, DosageForm = model.DosageForm,
         RegistrationNumber = model.RegistrationNumber, IssueDate = model.IssueDate, ExpiryDate = model.ExpiryDate,
         CurrentOwnerCompany = model.CurrentOwnerCompany, AskingPrice = model.AskingPrice,
-        CurrentLicenseDocument = model.CurrentLicenseDocument, NewLicenseDocument = model.NewLicenseDocument,
+        CurrentLicenseDocument = model.CurrentLicenseDocument,
+        NewLicenseDocument = await ToUploadedFileAsync(model.NewLicenseDocument),
         LicenseStatus = model.LicenseStatus, ProductNames = model.ProductNames
     };
+
+    private static async Task<UploadedFileDto?> ToUploadedFileAsync(IFormFile? file)
+    {
+        if (file is null)
+            return null;
+
+        await using var stream = new MemoryStream();
+        await file.CopyToAsync(stream);
+
+        return new UploadedFileDto
+        {
+            FileName = file.FileName,
+            ContentType = file.ContentType,
+            Content = stream.ToArray()
+        };
+    }
 
     public static LicenseCreateViewModel ToViewModel(this LicenseCreateDto dto) => new()
     {
@@ -39,8 +57,7 @@ public static class LicenseMapper
         ProductName = dto.ProductName, ActiveIngredients = dto.ActiveIngredients, DosageForm = dto.DosageForm,
         RegistrationNumber = dto.RegistrationNumber, IssueDate = dto.IssueDate, ExpiryDate = dto.ExpiryDate,
         CurrentOwnerCompany = dto.CurrentOwnerCompany, AskingPrice = dto.AskingPrice,
-        LicenseDocument = dto.LicenseDocument, CachedDocumentFileName = dto.CachedDocumentFileName,
-        ProductsNames = dto.ProductsNames
+        CachedDocumentFileName = dto.CachedDocumentFileName, ProductsNames = dto.ProductsNames
     };
 
     public static LicenseListViewModel ToViewModel(this LicenseListDto dto) => new()
@@ -65,7 +82,7 @@ public static class LicenseMapper
         ActiveIngredients = dto.ActiveIngredients, DosageForm = dto.DosageForm, RegistrationNumber = dto.RegistrationNumber,
         IssueDate = dto.IssueDate, ExpiryDate = dto.ExpiryDate, CurrentOwnerCompany = dto.CurrentOwnerCompany,
         AskingPrice = dto.AskingPrice, CurrentLicenseDocument = dto.CurrentLicenseDocument,
-        NewLicenseDocument = dto.NewLicenseDocument, LicenseStatus = dto.LicenseStatus, ProductNames = dto.ProductNames
+        LicenseStatus = dto.LicenseStatus, ProductNames = dto.ProductNames
     };
 
     public static LicenseOwnerViewModel ToViewModel(this LicenseOwnerDto dto) => new()

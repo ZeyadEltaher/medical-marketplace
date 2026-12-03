@@ -158,7 +158,7 @@ namespace Medical.PL.Controllers
                 return View("Edit", model);
             }
 
-            Result result = await _licenseServices.UpdateAsync(model.ToDto(), licenseId, userId, cancellationToken);
+            Result result = await _licenseServices.UpdateAsync(await model.ToDtoAsync(), licenseId, userId, cancellationToken);
 
             if (!result.IsCompleted)
             {
