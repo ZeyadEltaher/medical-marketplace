@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Authorization;
 using Medical.BLL.Results;
 using Medical.BLL.DTOs.License;
 using Medical.BLL.Common;
-using Medical.BLL.DTOs.License;
 using Medical.PL.Mappers;
 using System.ComponentModel;
 
