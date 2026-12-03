@@ -8,7 +8,6 @@ using Medical.DAL.Identity;
 using Medical.BLL.DTOs.License;
 using Medical.BLL.Common;
 using Medical.BLL.Results;
-using Medical.BLL.Results;
 using Medical.BLL.DTOs.AdminDashboard;
 using Medical.PL.Mappers;
 
