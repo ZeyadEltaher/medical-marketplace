@@ -4,7 +4,7 @@ using Medical.BLL.Services.Interfaces;
 using Medical.BLL.DTOs.AdminDashboard;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Medical.BLL.ResultModels.AdminDashboardd;
+using Medical.BLL.Results;
 using Microsoft.Extensions.Logging;
 using Medical.BLL.Common;
 
@@ -41,7 +41,7 @@ namespace Medical.BLL.Services.Implementations
             return models; 
         }
 
-        public async Task<UserGetDetailsModelResult> GetUserDetailsModelAsync(string userId)
+        public async Task<Result<UserDetailsDto>> GetUserDetailsModelAsync(string userId)
         {
             try
             {
@@ -52,11 +52,11 @@ namespace Medical.BLL.Services.Implementations
 
                 if (user == null)
                 {
-                    return UserGetDetailsModelResult.Failure("User wasn't found.", AdminFailureReason.UserNotFound);
+                    return Result<UserDetailsDto>.Failure("User wasn't found.", AdminFailureReason.UserNotFound);
                 }
 
                 UserDetailsDto model = user.ToUserDetailsDto();
-                return UserGetDetailsModelResult.Success(model);
+                return Result<UserDetailsDto>.Success(model);
             }
 
             catch (Exception ex)
@@ -67,7 +67,7 @@ namespace Medical.BLL.Services.Implementations
                     userId
                 );
 
-                return UserGetDetailsModelResult.Failure("Something went wrong while retrieving the user. Please try again later.");
+                return Result<UserDetailsDto>.Failure("Something went wrong while retrieving the user. Please try again later.");
             }  
         }
     }
