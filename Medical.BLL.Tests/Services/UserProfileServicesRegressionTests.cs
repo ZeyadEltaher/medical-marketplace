@@ -4,12 +4,9 @@ using Medical.DAL.Context;
 using Medical.DAL.Entities;
 using Medical.DAL.Identity;
 using Medical.DAL.Repository;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using Moq;
 using Xunit;
 
@@ -18,7 +15,7 @@ namespace Medical.BLL.Tests.Services;
 public sealed class UserProfileServicesRegressionTests
 {
     private readonly Mock<UserManager<ApplicationUser>> _users;
-    private readonly Mock<SignInManager<ApplicationUser>> _signIn;
+    private readonly FakeSignInManager _signIn;
     private readonly Mock<IUserProfileRepository> _profiles = new();
     private readonly Mock<ILicenseRepository> _licenses = new();
     private readonly UserProfileServices _sut;
@@ -26,10 +23,10 @@ public sealed class UserProfileServicesRegressionTests
     public UserProfileServicesRegressionTests()
     {
         _users = CreateUserManager();
-        _signIn = CreateSignInManager(_users.Object);
+        _signIn = new FakeSignInManager(_users.Object);
         var context = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
-        _sut = new UserProfileServices(context, _users.Object, _signIn.Object,
+        _sut = new UserProfileServices(context, _users.Object, _signIn,
             _licenses.Object, _profiles.Object, Mock.Of<ILockProvider>());
     }
 
@@ -107,15 +104,5 @@ public sealed class UserProfileServicesRegressionTests
             Mock.Of<ILogger<UserManager<ApplicationUser>>>());
     }
 
-    private static Mock<SignInManager<ApplicationUser>> CreateSignInManager(UserManager<ApplicationUser> userManager)
-    {
-        return new Mock<SignInManager<ApplicationUser>>(
-            userManager,
-            Mock.Of<IHttpContextAccessor>(),
-            Mock.Of<IUserClaimsPrincipalFactory<ApplicationUser>>(),
-            Options.Create(new IdentityOptions()),
-            Mock.Of<ILogger<SignInManager<ApplicationUser>>>(),
-            Mock.Of<IAuthenticationSchemeProvider>(),
-            Mock.Of<IUserConfirmation<ApplicationUser>>());
-    }
+
 }
