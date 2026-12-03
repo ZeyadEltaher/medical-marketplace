@@ -37,7 +37,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            List<LicenseListViewModel> models = (await _userProfileServices.GetUserLicensesAsync(userId)).Select(x => x.ToViewModel()).ToList();
+            List<LicenseListViewModel> models = (await _userProfileServices.GetUserLicensesAsync(userId)).Data!.Select(x => x.ToViewModel()).ToList();
 
             return View("List", models);
         }

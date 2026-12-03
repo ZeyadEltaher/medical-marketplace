@@ -130,7 +130,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account", new {returnUrl});
             }
 
-            bool isCompleted = await _userProfileServices.CheckCompletionByUserIdAsync(userId);
+            bool isCompleted = (await _userProfileServices.CheckCompletionByUserIdAsync(userId)).Data ?? false;
 
             // PATH 3: The user is logged in but their profile is incomplete.
             // Same idea as PATH 2: cache, redirect to complete the profile, then return.

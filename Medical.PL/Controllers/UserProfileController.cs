@@ -34,7 +34,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account", new {returnUrl});
             }
 
-            bool isCompleted = await _userProfileServices.CheckCompletionByUserIdAsync(userId!);
+            bool isCompleted = (await _userProfileServices.CheckCompletionByUserIdAsync(userId!)).Data ?? false;
 
             if (isCompleted)
             {
@@ -103,7 +103,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            ProfileDetailsViewModel? model = (await _userProfileServices.GetProfileDetailsModelAsync(userId))?.ToViewModel();
+            ProfileDetailsViewModel? model = (await _userProfileServices.GetProfileDetailsModelAsync(userId)).Data?.ToViewModel();
 
             if (model == null)
             {
@@ -126,7 +126,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            ProfileEditViewModel? model = (await _userProfileServices.GetProfileEditModelAsync(userId))?.ToViewModel();
+            ProfileEditViewModel? model = (await _userProfileServices.GetProfileEditModelAsync(userId)).Data?.ToViewModel();
 
             return View("Edit", model);
         }
