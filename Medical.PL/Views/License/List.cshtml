@@ -8,7 +8,7 @@
 
 <div class="browse" id="licenseSearchApp"
      data-search-url="@Url.Action("Search", "License")"
-     data-details-base="@Url.Action("Details", "License")">
+     data-details-template="@Url.Action("Details", "License", new { licenseId = "__LICENSE_ID__" })">
     <style>
         .browse { color: var(--medical-dark, #1c2733); }
         .browse .search-toolbar { border-top: 2px solid var(--medical-primary, #1d5c63); border-bottom: 1px solid var(--medical-border, #d4d6cf); padding: 1rem 0; }

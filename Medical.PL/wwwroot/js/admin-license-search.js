@@ -36,7 +36,7 @@
             <td>${esc(x.licenseStatus)}</td>
             <td>${Number(x.askingPrice).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} EGP</td>
             <td>${new Date(x.createdAt).toLocaleDateString()}</td>
-            <td><a href="${root.dataset.detailsBase}/${encodeURIComponent(x.id)}">View</a></td>
+            <td><a href="${root.dataset.detailsTemplate.replace("__LICENSE_ID__", encodeURIComponent(x.id))}">View</a></td>
         </tr>`).join("");
         $("adminSearchEmpty").hidden = items.length > 0;
     }

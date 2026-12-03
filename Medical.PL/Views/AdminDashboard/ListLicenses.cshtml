@@ -4,7 +4,7 @@
 }
 <div id="adminLicenseSearch" class="licenses"
      data-search-url="@Url.Action("SearchLicenses", "AdminDashboard")"
-     data-details-base="@Url.Action("ViewLicense", "AdminDashboard")">
+     data-details-template="@Url.Action("ViewLicense", "AdminDashboard", new { licenseId = "__LICENSE_ID__" })">
     <style>
         .admin-search .field-control { width:100%; min-height:42px; padding:.45rem .7rem; border:1px solid var(--medical-border,#d4d6cf); border-radius:4px; background:var(--medical-card,#fafaf8); }
         .admin-search .facet { padding:.85rem 0; border-bottom:1px solid var(--medical-border,#d4d6cf); }

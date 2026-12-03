@@ -3,7 +3,7 @@
     if (!root) return;
 
     const searchUrl = root.dataset.searchUrl;
-    const detailsBase = root.dataset.detailsBase;
+    const detailsTemplate = root.dataset.detailsTemplate;
     const queryInput = document.getElementById("licenseSearchQuery");
     const sortInput = document.getElementById("licenseSearchSort");
     const minInput = document.getElementById("priceMin");
@@ -49,7 +49,7 @@
                 <p class="muted mb-1">Listed by ${escapeHtml(item.ownerUserName)}</p>
                 <p class="muted mb-1">Registration: ${escapeHtml(item.registrationNumber)}</p>
                 <p class="price">${Number(item.askingPrice).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} EGP</p>
-                <a class="stretched-link" href="${detailsBase}/${encodeURIComponent(item.id)}">View license</a>
+                <a class="stretched-link" href="${detailsTemplate.replace("__LICENSE_ID__", encodeURIComponent(item.id))}">View license</a>
             </article>
         </div>`).join("");
         empty.hidden = items.length !== 0;

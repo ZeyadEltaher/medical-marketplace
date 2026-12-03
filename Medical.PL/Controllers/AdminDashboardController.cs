@@ -41,7 +41,7 @@ namespace Medical.PL.Controllers
 
         [HttpGet]
         [Route("licenses")]
-        public async Task<IActionResult> ListLicenses()
+        public IActionResult ListLicenses()
         {
             ViewBag.IsAdmin = true;
             ViewBag.IsPending = false;
