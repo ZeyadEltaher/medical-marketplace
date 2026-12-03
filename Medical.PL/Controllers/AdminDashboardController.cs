@@ -23,7 +23,8 @@ namespace Medical.PL.Controllers
         private readonly IAdminLicenseSearchServices _adminSearchServices;
         public AdminDashboardController(
             IAdminDashboardServices dashboardServices,
-            ILicenseServices licenseServices
+            ILicenseServices licenseServices,
+            IAdminLicenseSearchServices adminSearchServices
         ){ 
             _dashboardServices = dashboardServices;
             _licenseServices = licenseServices;
