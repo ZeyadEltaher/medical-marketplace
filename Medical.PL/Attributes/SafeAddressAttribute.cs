@@ -1,18 +1,20 @@
+namespace Medical.PL.Attributes;
+
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 
-public class StrongPhoneAttribute : ValidationAttribute
+public class SafeAddressAttribute : ValidationAttribute
 {
     protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
     {
         if (value == null || string.IsNullOrWhiteSpace(value.ToString()))
             return ValidationResult.Success;
 
-        string phone = value.ToString()!;
+        string address = value.ToString()!;
         
-        if (!Regex.IsMatch(phone, @"^\+?[1-9]\d{9,14}$"))
+        if (Regex.IsMatch(address, @"[<>]"))
         {
-            return new ValidationResult(ErrorMessage ?? "Invalid phone number format. It should contain 10-15 digits and may start with '+'.");
+            return new ValidationResult(ErrorMessage ?? "Address contains invalid characters.");
         }
 
         return ValidationResult.Success;

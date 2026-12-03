@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using Medical.BLL.Attributes;
+using Medical.PL.Attributes;
 
 namespace Medical.PL.ViewModels.UserProfile
 {

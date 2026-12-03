@@ -1,8 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 
-namespace Medical.BLL.Attributes
-{
+namespace Medical.PL.Attributes;
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, AllowMultiple = false)]
     public class ValidUsernameAttribute : ValidationAttribute
     {
@@ -30,4 +29,3 @@ namespace Medical.BLL.Attributes
             return ValidationResult.Success;
         }
     }
-}

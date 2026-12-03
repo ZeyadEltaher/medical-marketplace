@@ -1,3 +1,5 @@
+namespace Medical.PL.Attributes;
+
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 
