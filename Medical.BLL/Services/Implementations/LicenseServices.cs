@@ -122,7 +122,7 @@ namespace Medical.BLL.Services
 
             if (profile == null)
             {
-                return null!; 
+                return Result<LicenseOwnerDto>.Failure("License owner wasn't found."); 
             }
 
             return Result<LicenseOwnerDto>.Success(profile.ToLicenseOwnerDto());
