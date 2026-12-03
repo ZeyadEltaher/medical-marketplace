@@ -1,3 +1,4 @@
+using Medical.BLL.Tests.Infrastructure;
 using Medical.BLL.Infrastructure.Lock.Interfaces;
 using Medical.BLL.Services;
 using Medical.DAL.Context;
