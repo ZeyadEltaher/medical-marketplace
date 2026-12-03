@@ -1,8 +1,88 @@
 @model List<Medical.PL.ViewModels.License.LicenseListViewModel>
-
 @{
-    ViewBag.IsAdmin = true;
-    ViewBag.IsPending = false;
+    ViewData["Title"] = "Manage licenses";
 }
+<div id="adminLicenseSearch" class="licenses"
+     data-search-url="@Url.Action("SearchLicenses", "AdminDashboard")"
+     data-details-base="@Url.Action("ViewLicense", "AdminDashboard")">
+    <style>
+        .admin-search .field-control { width:100%; min-height:42px; padding:.45rem .7rem; border:1px solid var(--medical-border,#d4d6cf); border-radius:4px; background:var(--medical-card,#fafaf8); }
+        .admin-search .facet { padding:.85rem 0; border-bottom:1px solid var(--medical-border,#d4d6cf); }
+        .admin-search .facet h3 { font-size:1rem; font-weight:700; margin-bottom:.6rem; }
+        .admin-search .facet-option { display:flex; justify-content:space-between; gap:.5rem; margin:.35rem 0; font-size:.93rem; }
+        .admin-search .facet-option label { display:flex; align-items:center; gap:.4rem; }
+        .admin-search .facet-option small { color:var(--medical-muted,#4f5b66); }
+        .admin-search .sheet-wrap { overflow-x:auto; border-top:2px solid var(--medical-primary,#1d5c63); }
+        .admin-search table { width:100%; min-width:760px; border-collapse:collapse; }
+        .admin-search th { padding:.75rem; text-align:left; background:var(--medical-surface,#e8e8e2); font-size:.82rem; text-transform:uppercase; }
+        .admin-search td { padding:.85rem .75rem; border-bottom:1px solid var(--medical-border,#d4d6cf); vertical-align:middle; }
+        .admin-search tr:hover { background:rgba(29,92,99,.05); }
+        .admin-search .muted { color:var(--medical-muted,#4f5b66); }
+        .admin-search .pagination { display:flex; justify-content:center; align-items:center; gap:.7rem; margin:1.25rem 0; }
+        .admin-search .pagination button { border:1px solid var(--medical-border,#d4d6cf); background:var(--medical-card,#fafaf8); padding:.4rem .8rem; }
+        .admin-search .pagination button:disabled { opacity:.45; }
+        .admin-search .empty { padding:2.5rem 1rem; text-align:center; border-top:2px solid var(--medical-primary,#1d5c63); }
+    </style>
 
-<partial name="_LicenseList" model="Model" />
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold">Manage licenses</h1>
+            <p class="text-muted mb-0">Search and filter every license submission, regardless of status.</p>
+        </div>
+        <a asp-action="ListPendingLicenses" class="btn btn-outline-medical">Pending review</a>
+    </div>
+
+    <div class="admin-search">
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-lg-8"><input id="adminSearchQuery" class="field-control" type="search" placeholder="Search products, license details and owners" autocomplete="off" /></div>
+            <div class="col-12 col-lg-4">
+                <select id="adminSearchSort" class="field-control">
+                    <option value="relevance">Most relevant</option>
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="price-low">Price: low to high</option>
+                    <option value="price-high">Price: high to low</option>
+                    <option value="name">Product name (A to Z)</option>
+                </select>
+            </div>
+        </div>
+        <div class="row g-4">
+            <aside class="col-12 col-lg-3">
+                <div class="facet">
+                    <h3>Price range (EGP)</h3>
+                    <div class="row g-2">
+                        <div class="col-6"><label class="small" for="adminPriceMin">Minimum</label><input id="adminPriceMin" class="field-control" type="number" min="0" step=".01" /></div>
+                        <div class="col-6"><label class="small" for="adminPriceMax">Maximum</label><input id="adminPriceMax" class="field-control" type="number" min="0" step=".01" /></div>
+                    </div>
+                    <small id="adminPriceBounds" class="muted"></small>
+                </div>
+                <div class="facet"><h3>Status</h3><div id="adminStatusFacets"></div></div>
+                <div class="facet"><h3>Category</h3><div id="adminCategoryFacets"></div></div>
+                <div class="facet"><h3>Dosage form</h3><div id="adminDosageFacets"></div></div>
+                <div class="facet"><h3>Active ingredients</h3><div id="adminIngredientFacets"></div></div>
+                <button type="button" id="adminClearFilters" class="btn btn-outline-secondary btn-sm mt-3">Clear filters</button>
+            </aside>
+            <section class="col-12 col-lg-9" aria-live="polite">
+                <div class="d-flex justify-content-between mb-3">
+                    <span id="adminResultCount" class="muted">Loading licenses…</span>
+                    <span id="adminSearchLoading" class="small muted" hidden>Updating…</span>
+                </div>
+                <div class="sheet-wrap">
+                    <table>
+                        <thead><tr><th>License</th><th>Category</th><th>Registration</th><th>Status</th><th>Price</th><th>Created</th><th></th></tr></thead>
+                        <tbody id="adminSearchRows"></tbody>
+                    </table>
+                </div>
+                <div id="adminSearchEmpty" class="empty" hidden>No licenses match these criteria.</div>
+                <nav class="pagination" aria-label="Admin search pages">
+                    <button type="button" id="adminPreviousPage">Previous</button>
+                    <span id="adminPageInfo"></span>
+                    <button type="button" id="adminNextPage">Next</button>
+                </nav>
+            </section>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/admin-license-search.js" asp-append-version="true"></script>
+}

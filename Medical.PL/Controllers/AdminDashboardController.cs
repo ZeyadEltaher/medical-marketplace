@@ -46,8 +46,7 @@ namespace Medical.PL.Controllers
             ViewBag.IsAdmin = true;
             ViewBag.IsPending = false;
 
-            List<LicenseListViewModel> models = (await _licenseServices.GetAllAsync()).Data!.Select(x => x.ToViewModel()).ToList();
-            return View("ListLicenses", models);
+            return View("ListLicenses", new List<LicenseListViewModel>());
         }
 
         [HttpGet]
