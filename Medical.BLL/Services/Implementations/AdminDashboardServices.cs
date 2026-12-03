@@ -23,7 +23,7 @@ namespace Medical.BLL.Services.Implementations
             _logger = logger;
         }
 
-        public async Task<List<UserListDto>> ListUsersAsync()
+        public async Task<Result<List<UserListDto>>> ListUsersAsync()
         {
             List<ApplicationUser> users = await _userManager.Users
                 .Where(x => x.EmailConfirmed == true)
@@ -38,7 +38,7 @@ namespace Medical.BLL.Services.Implementations
                 models.Add(model); 
             }
 
-            return models; 
+            return Result<List<UserListDto>>.Success(models); 
         }
 
         public async Task<Result<UserDetailsDto>> GetUserDetailsModelAsync(string userId)

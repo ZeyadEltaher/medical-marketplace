@@ -31,7 +31,7 @@ namespace Medical.BLL.Services
             _logger = logger;
         }
 
-        public async Task<List<RequestListDto>> ListReceivedRequestsAsync(string userId, RequestStatus? status = null)
+        public async Task<Result<List<RequestListDto>>> ListReceivedRequestsAsync(string userId, RequestStatus? status = null)
         {
             List<RequestListDto> models = new();
             List<LicenseTransferRequest> requests = await _requestRepo.GetReceivedRequests(userId, status);
@@ -40,10 +40,10 @@ namespace Medical.BLL.Services
                 RequestListDto model = request.ToRequestListDto();
                 models.Add(model);
             }
-            return models;
+            return Result<List<RequestListDto>>.Success(models);
         }
 
-        public async Task<List<RequestListDto>> ListSentRequestsAsync(string userId, RequestStatus? status = null)
+        public async Task<Result<List<RequestListDto>>> ListSentRequestsAsync(string userId, RequestStatus? status = null)
         {
             List<RequestListDto> models = new();
             List<LicenseTransferRequest> requests = await _requestRepo.GetSentRequests(userId, status);

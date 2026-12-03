@@ -104,18 +104,18 @@ namespace Medical.BLL.Services
             return Result<LicenseCreateDto>.Success(model ?? new());
         }
 
-        public async Task<List<string>> GetProductNamesAsync()
+        public async Task<Result<List<string>>> GetProductNamesAsync()
         {
-            return await _productRepo.GetAllNamesAsync();
+            return Result<List<string>>.Success(await _productRepo.GetAllNamesAsync());
         }
 
-        public async Task<LicenseOwnerDto> GetLicenseOwnerAsync(string licenseId)
+        public async Task<Result<LicenseOwnerDto>> GetLicenseOwnerAsync(string licenseId)
         {
             License? license = await _licenseRepo.GetByIdAsync(licenseId);
 
             if (license == null)
             {
-                return null!;
+                return Result<LicenseOwnerDto>.Failure("License owner wasn't found.");
             }
 
             UserProfile? profile = await _userProfileRepo.GetByUserIdAsync(license.OwnerId);
@@ -125,10 +125,10 @@ namespace Medical.BLL.Services
                 return null!; 
             }
 
-            return profile.ToLicenseOwnerDto();
+            return Result<LicenseOwnerDto>.Success(profile.ToLicenseOwnerDto());
         }
 
-        public async Task<List<LicenseListDto>> GetAllAsync()
+        public async Task<Result<List<LicenseListDto>>> GetAllAsync()
         {
             List<License> licenses = await _licenseRepo.GetAllAsync();
 
@@ -140,10 +140,10 @@ namespace Medical.BLL.Services
                 models.Add(model);
             }
 
-            return models;
+            return Result<List<LicenseListDto>>.Success(models);
         }
 
-        public async Task<List<LicenseListDto>> GetPendingLicensesAsync()
+        public async Task<Result<List<LicenseListDto>>> GetPendingLicensesAsync()
         {
             List<License> licenses = await _licenseRepo.GetPendingAsync();
 
@@ -155,10 +155,10 @@ namespace Medical.BLL.Services
                 models.Add(model);
             }
 
-            return models;
+            return Result<List<LicenseListDto>>.Success(models);
         }
 
-        public async Task<List<LicenseListDto>> GetApprovedLicensesAsync()
+        public async Task<Result<List<LicenseListDto>>> GetApprovedLicensesAsync()
         {
             List<License> licenses = await _licenseRepo.GetApprovedAsync();
 
@@ -170,10 +170,10 @@ namespace Medical.BLL.Services
                 models.Add(model);
             }
 
-            return models;
+            return Result<List<LicenseListDto>>.Success(models);
         }
 
-        public async Task<List<LicenseListDto>> GetRejectedLicensesAsync()
+        public async Task<Result<List<LicenseListDto>>> GetRejectedLicensesAsync()
         {
             List<License> licenses = await _licenseRepo.GetRejectedAsync();
 
@@ -185,7 +185,7 @@ namespace Medical.BLL.Services
                 models.Add(model);
             }
 
-            return models;
+            return Result<List<LicenseListDto>>.Success(models);
         }
 
         public async Task<Result<LicenseDetailsDto>> GetLicenseDetailsModelAsync(string licenseId, string? userId = null, bool isAdmin = false)
