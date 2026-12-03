@@ -1,4 +1,4 @@
-using Medical.BLL.Constants;
+using Medical.BLL.Common;
 using Medical.BLL.ViewModels.License;
 
 namespace Medical.BLL.ResultModels.License
