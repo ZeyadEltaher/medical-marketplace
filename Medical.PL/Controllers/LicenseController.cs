@@ -156,7 +156,7 @@ namespace Medical.PL.Controllers
                 {
                     // The data is invalid (e.g. product not found), 
                     // So the user can fix it and resubmit on the same page.
-                    model.ProductsNames = await _licenseServices.GetProductNamesAsync();
+                    model.ProductsNames = (await _licenseServices.GetProductNamesAsync()).Data ?? [];
                     ModelState.AddModelError(result.Key, result.ErrorMessage);
                     return View("Create", model);
                 }
