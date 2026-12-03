@@ -1,4 +1,4 @@
-using Medical.BLL.ResultModels.UserRequest;
+using Medical.BLL.Results;
 using Medical.BLL.DTOs.UserRequest;
 using Medical.DAL.Constants;
 
@@ -8,10 +8,10 @@ namespace Medical.BLL.Services
     {
         Task<List<RequestListDto>> ListReceivedRequestsAsync(string userId, RequestStatus? status = null);
         Task<List<RequestListDto>> ListSentRequestsAsync(string userId, RequestStatus? status = null);
-        Task<RequestDetailsResult> ViewRequestAsync(string requestId, string userId);
-        Task<RequestSendResult> SendRequestAsync(string licenseId, string userId, CancellationToken cancellationToken);
-        Task<RequestApproveResult> ApproveRequestAsync(string requestId, string userId, CancellationToken cancellationToken);
-        Task<RequestRejectResult> RejectRequestAsync(string requestId, string userId, CancellationToken cancellationToken);
-        Task<RequestCancelResult> CancelRequestAsync(string requestId, string userId, CancellationToken cancellationToken);
+        Task<Result<RequestDetailsDto>> ViewRequestAsync(string requestId, string userId);
+        Task<Result> SendRequestAsync(string licenseId, string userId, CancellationToken cancellationToken);
+        Task<Result> ApproveRequestAsync(string requestId, string userId, CancellationToken cancellationToken);
+        Task<Result> RejectRequestAsync(string requestId, string userId, CancellationToken cancellationToken);
+        Task<Result> CancelRequestAsync(string requestId, string userId, CancellationToken cancellationToken);
     }
 }

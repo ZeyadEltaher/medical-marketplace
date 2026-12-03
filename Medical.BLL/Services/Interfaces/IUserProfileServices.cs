@@ -1,4 +1,4 @@
-using Medical.BLL.ResultModels.UserProfile;
+using Medical.BLL.Results;
 using Medical.BLL.DTOs.UserProfile;
 using Medical.BLL.DTOs.License;
 using Medical.BLL.Dtos;
@@ -12,6 +12,6 @@ public interface IUserProfileServices
     Task<bool> CheckCompletionByUserIdAsync(string userId);
     Task<bool> CheckCompletionByEmailAsync(string userId);
     Task<List<LicenseListDto>> GetUserLicensesAsync(string userId);
-    Task<ProfileEditResult> UpdateAsync(string userId, ProfileEditDto model, CancellationToken cancellationToken);
+    Task<Result> UpdateAsync(string userId, ProfileEditDto model, CancellationToken cancellationToken);
     Task<bool> IsLicenseOwnerAsync(string licenseId, string ownerId);
 }
