@@ -104,10 +104,11 @@ namespace Medical.BLL.Services.Implementations
         }
 
 
-        public async Task<IdentityResult> ConfirmEmailAsync(string userId, string token)
+        public async Task<Result> ConfirmEmailAsync(string userId, string token)
         {
             ApplicationUser? user = await _userManager.FindByIdAsync(userId);
-            return await _userManager.ConfirmEmailAsync(user!, token);
+            IdentityResult result = await _userManager.ConfirmEmailAsync(user!, token);
+            return result.Succeeded ? Result.Success() : Result.Failure(string.Join("; ", result.Errors.Select(error => error.Description)));
         }
 
 
@@ -146,9 +147,9 @@ namespace Medical.BLL.Services.Implementations
         }
 
 
-        public async Task<AuthenticationProperties> ExternalLoginAsync(string provider, string redirectUrl)
+        public async Task<Result<AuthenticationProperties>> ExternalLoginAsync(string provider, string redirectUrl)
         {
-            return _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+            return Result<AuthenticationProperties>.Success(_signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl));
         }
 
 
@@ -267,7 +268,7 @@ namespace Medical.BLL.Services.Implementations
         }
 
 
-        public async Task LogoutAsync(ClaimsPrincipal User)
+        public async Task<Result> LogoutAsync(ClaimsPrincipal User)
         {
             if (_signInManager.IsSignedIn(User))
             {
@@ -276,17 +277,18 @@ namespace Medical.BLL.Services.Implementations
         }
         
 
-        public async Task<bool> HasPasswordAsync(string id)
+        public async Task<Result<bool>> HasPasswordAsync(string id)
         {
             ApplicationUser? user = await _userManager.FindByIdAsync(id);
-            return await _userManager.HasPasswordAsync(user!);
+            return Result<bool>.Success(await _userManager.HasPasswordAsync(user!));
         }       
 
 
-        public async Task<IdentityResult> AddPasswordAsync(string id, AddPasswordDto model)
+        public async Task<Result> AddPasswordAsync(string id, AddPasswordDto model)
         {
             ApplicationUser? user = await _userManager.FindByIdAsync(id);
-            return await _userManager.AddPasswordAsync(user!, model.NewPassword);
+            IdentityResult result = await _userManager.AddPasswordAsync(user!, model.NewPassword);
+            return result.Succeeded ? Result.Success() : Result.Failure(string.Join("; ", result.Errors.Select(error => error.Description)));
         }
 
 
