@@ -12,6 +12,7 @@ using Medical.BLL.Results;
 using Medical.BLL.Infrastructure.Lock.Constants;
 using Medical.BLL.Infrastructure.Lock.Interfaces;
 using Medical.BLL.Infrastructure.Cache.Interfaces;
+using Medical.BLL.Infrastructure.Files;
 
 namespace Medical.BLL.Services
 {
@@ -23,13 +24,15 @@ namespace Medical.BLL.Services
         private readonly ILogger<LicenseServices> _logger;
         private readonly ILockProvider _lockProvider;
         private readonly IDistributedCache _cache;
+        private readonly ILicenseDocumentStorage _documentStorage;
         public LicenseServices(
             IUserProfileRepository userProfileRepo,
             ILicenseRepository licenseRepo,
             IProductRepository productRepo,
             ILogger<LicenseServices> logger,
             ILockProvider lockProvider,
-            IDistributedCache cache
+            IDistributedCache cache,
+            ILicenseDocumentStorage documentStorage
         ){
             _userProfileRepo = userProfileRepo;
             _licenseRepo = licenseRepo;
@@ -37,6 +40,7 @@ namespace Medical.BLL.Services
             _logger = logger;
             _lockProvider = lockProvider;
             _cache = cache;
+            _documentStorage = documentStorage;
         }
  
         public async Task<Result> CacheLicenseAsync(LicenseCreateDto model, string path)
@@ -286,7 +290,7 @@ namespace Medical.BLL.Services
                 // Step 3.1 - A new file was posted in this request, so validate and save it.
                 if (model.LicenseDocument is not null)
                 {
-                    fileName = await LicenseDocumentStorage.WriteFileAsync(model.LicenseDocument);
+                    fileName = await _documentStorage.WriteFileAsync(model.LicenseDocument);
                 }
 
                 // Step 3.2 - No new file, so use the one cached in Redis (uploaded before the redirect).
@@ -320,7 +324,7 @@ namespace Medical.BLL.Services
                     }
 
                     // The file name is only used to keep the original extension.
-                    fileName = await LicenseDocumentStorage.WriteBytesAsync(documentBytes!, model.CachedDocumentFileName!);
+                    fileName = await _documentStorage.WriteBytesAsync(documentBytes!, model.CachedDocumentFileName!);
                 }
                 
                 // Step 4: save the license with the stored file name.
@@ -328,7 +332,7 @@ namespace Medical.BLL.Services
                 int entries = await _licenseRepo.CreateAsync(license);
                 if (entries < 1)
                 {
-                    await LicenseDocumentStorage.DeleteFileAsync(fileName);
+                    await _documentStorage.DeleteFileAsync(fileName);
                     return Result.Failure("Something went wrong while creating the license.");
                 }
 
