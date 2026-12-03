@@ -24,8 +24,10 @@ namespace Medical.PL.Controllers
         public AccountController(
             IEmailServices emailServices,
             IAccountServices accountServices,
-            IUserProfileServices userProfileServices
-        ){
+            IUserProfileServices userProfileServices,
+            SignInManager<ApplicationUser> signInManager
+        )
+        {
             _emailServices = emailServices;
             _accountServices = accountServices;
             _userProfileServices = userProfileServices;
