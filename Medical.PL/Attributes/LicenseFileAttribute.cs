@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Medical.BLL.Common;
 using Microsoft.AspNetCore.Http;
 
-namespace Medical.BLL.Attributes;
+namespace Medical.PL.Attributes;
 
 [AttributeUsage(AttributeTargets.Property)]
 public class LicenseFileAttribute : ValidationAttribute

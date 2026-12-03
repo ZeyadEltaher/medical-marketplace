@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
-using Medical.BLL.Attributes;
+using Medical.PL.Attributes;
 using Medical.DAL.Constants;
 
 namespace Medical.PL.ViewModels.License;
