@@ -1,5 +1,5 @@
 using Medical.BLL.Common;
-using Medical.BLL.ViewModels.License;
+using Medical.BLL.DTOs.License;
 using Microsoft.AspNetCore.Http;
 
 namespace Medical.BLL.Helpers
@@ -27,7 +27,7 @@ namespace Medical.BLL.Helpers
             return fileBytes;
         }
 
-        public static CachedDocumentStatus CheckCachedDocumentStatus(this LicenseCreateViewModel model, byte[]? documentBytes)
+        public static CachedDocumentStatus CheckCachedDocumentStatus(this LicenseCreateDto model, byte[]? documentBytes)
         {
             // Missing means it expired (10 minutes),
             // It cannot mean that the file was never uploaded,

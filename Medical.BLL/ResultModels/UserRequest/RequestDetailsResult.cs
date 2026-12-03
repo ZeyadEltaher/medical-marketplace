@@ -1,5 +1,5 @@
 using Medical.BLL.Common;
-using Medical.BLL.ViewModels.UserRequest;
+using Medical.BLL.DTOs.UserRequest;
 
 namespace Medical.BLL.ResultModels.UserRequest
 {
@@ -10,9 +10,9 @@ namespace Medical.BLL.ResultModels.UserRequest
         public bool IsBuyer { get; private set; }
         public string ErrorMessage { get; private set; } = string.Empty;
         public RequestFailureReason? FailureReason { get; private set; } 
-        public RequestDetailsViewModel Model { get; set; } = null!;
+        public RequestDetailsDto Model { get; set; } = null!;
 
-        public static RequestDetailsResult Success(RequestDetailsViewModel model, bool isSeller, bool isBuyer)
+        public static RequestDetailsResult Success(RequestDetailsDto model, bool isSeller, bool isBuyer)
         {
             return new RequestDetailsResult
             {

@@ -1,5 +1,5 @@
 using Medical.BLL.Common;
-using Medical.BLL.ViewModels.License;
+using Medical.BLL.DTOs.License;
 
 namespace Medical.BLL.ResultModels.License
 {
@@ -8,9 +8,9 @@ namespace Medical.BLL.ResultModels.License
         public bool IsCompleted { get; private set; }
         public string ErrorMessage { get; private set; } = string.Empty;
         public LicenseFailureReason? FailureReason { get; private set; }
-        public LicenseEditViewModel Model { get; private set; } = null!;
+        public LicenseEditDto Model { get; private set; } = null!;
 
-        public static LicenseGetEditModelResult Success (LicenseEditViewModel model)
+        public static LicenseGetEditModelResult Success (LicenseEditDto model)
         {
             return new LicenseGetEditModelResult
             {

@@ -1,4 +1,4 @@
-﻿using Medical.BLL.ViewModels.Account;
+﻿using Medical.BLL.DTOs.Account;
 using Microsoft.AspNetCore.Identity;
 using System.Reflection;
 
@@ -12,7 +12,7 @@ namespace Medical.BLL.Helpers
 
             foreach (IdentityError error in result.Errors)
             {
-                foreach (PropertyInfo prop in typeof(RegisterViewModel).GetProperties())
+                foreach (PropertyInfo prop in typeof(RegisterDto).GetProperties())
                 {
                     if (error.Code.Contains(prop.Name))
                     {
