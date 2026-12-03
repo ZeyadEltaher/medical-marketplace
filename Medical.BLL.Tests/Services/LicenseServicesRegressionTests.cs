@@ -1,6 +1,7 @@
 using Medical.BLL.Common;
 using Medical.BLL.DTOs.License;
 using Medical.BLL.Infrastructure.Cache.Interfaces;
+using Medical.BLL.Infrastructure.Files;
 using Medical.BLL.Infrastructure.Lock.Constants;
 using Medical.BLL.Infrastructure.Lock.Interfaces;
 using Medical.BLL.Services;
@@ -30,7 +31,7 @@ public sealed class LicenseServicesRegressionTests
                 It.IsAny<TimeSpan>(), It.IsAny<TimeSpan>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new FakeLockHandler());
         _sut = new LicenseServices(_profiles.Object, _licenses.Object, _products.Object,
-            Mock.Of<ILogger<LicenseServices>>(), _locks.Object, Mock.Of<IDistributedCache>());
+            Mock.Of<ILogger<LicenseServices>>(), _locks.Object, Mock.Of<IDistributedCache>(), Mock.Of<ILicenseDocumentStorage>());
     }
 
     [Fact]
