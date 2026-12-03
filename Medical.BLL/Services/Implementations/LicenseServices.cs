@@ -6,7 +6,7 @@ using Medical.DAL.Constants;
 using Medical.DAL.Entities;
 using Medical.BLL.Mappers;
 using Medical.BLL.Helpers;
-using Medical.BLL.Constants;
+using Medical.BLL.Common;
 using Medical.BLL.ViewModels.License;
 using Medical.BLL.ResultModels.License;
 using Medical.BLL.Infrastructure.Lock.Constants;

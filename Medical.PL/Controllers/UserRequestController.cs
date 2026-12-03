@@ -1,4 +1,4 @@
-using Medical.BLL.Constants;
+using Medical.BLL.Common;
 using Medical.BLL.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

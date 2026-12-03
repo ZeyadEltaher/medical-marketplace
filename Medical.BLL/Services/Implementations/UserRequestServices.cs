@@ -2,7 +2,7 @@ using Medical.BLL.Mappers;
 using Medical.DAL.Entities;
 using Medical.DAL.Repositories;
 using Medical.DAL.Repository;
-using Medical.BLL.Constants;
+using Medical.BLL.Common;
 using Medical.BLL.ResultModels.UserRequest;
 using Medical.BLL.ViewModels.UserRequest;
 using Microsoft.EntityFrameworkCore;
