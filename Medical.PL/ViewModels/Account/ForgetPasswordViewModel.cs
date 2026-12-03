@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Medical.PL.Attributes;
 
 namespace Medical.PL.ViewModels.Account
 {
