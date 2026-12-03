@@ -3,7 +3,7 @@ using Medical.BLL.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
-using Medical.BLL.ViewModels.UserRequest;
+using Medical.PL.ViewModels.UserRequest;
 using Medical.BLL.ResultModels.UserRequest;
 using Medical.DAL.Constants;
 
