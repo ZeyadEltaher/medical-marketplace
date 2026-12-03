@@ -1,6 +1,6 @@
 using Medical.DAL.Constants;
 
-namespace Medical.BLL.ViewModels.License;
+namespace Medical.PL.ViewModels.License;
 
 public class LicenseListViewModel
 {

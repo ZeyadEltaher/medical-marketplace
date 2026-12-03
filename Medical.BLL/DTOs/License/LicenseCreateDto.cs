@@ -3,9 +3,9 @@ using Microsoft.AspNetCore.Http;
 using Medical.BLL.Attributes;
 using Medical.DAL.Constants;
 
-namespace Medical.BLL.ViewModels.License;
+namespace Medical.BLL.DTOs.License;
 
-public class LicenseCreateViewModel : IValidatableObject
+public class LicenseCreateDto : IValidatableObject
 {
     public string ModelId { get; set; } = null!;
     

@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Medical.BLL.ViewModels.License
+namespace Medical.PL.ViewModels.License
 {
     public class LicenseOwnerViewModel
     {
