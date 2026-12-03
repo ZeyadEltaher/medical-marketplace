@@ -15,6 +15,14 @@ public static class LicenseMapper
         ProductsNames = model.ProductsNames
     };
 
+    public static void ApplyTo(this LicenseCreateDto dto, LicenseCreateViewModel model)
+    {
+        model.ModelId = dto.ModelId;
+        model.CachedDocumentFileName = dto.CachedDocumentFileName;
+        model.LicenseDocument = dto.LicenseDocument;
+        model.ProductsNames = dto.ProductsNames;
+    }
+
     public static LicenseEditDto ToDto(this LicenseEditViewModel model) => new()
     {
         Id = model.Id, LicenseCategory = model.LicenseCategory, TradeName = model.TradeName,
