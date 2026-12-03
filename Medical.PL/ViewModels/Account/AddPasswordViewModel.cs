@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Medical.BLL.ViewModels.Account
+namespace Medical.PL.ViewModels.Account
 {
     public class AddPasswordViewModel
     {

@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Medical.BLL.ViewModels.Account
+namespace Medical.BLL.DTOs.Account
 {
-    public class ChangePasswordViewModel
+    public class ChangePasswordDto
     {
         [Required]
         [DataType(DataType.Password)]
