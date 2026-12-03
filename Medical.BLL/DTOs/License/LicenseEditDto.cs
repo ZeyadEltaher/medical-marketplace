@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using Medical.DAL.Constants;
 using Microsoft.AspNetCore.Http;
 
@@ -6,37 +5,16 @@ namespace Medical.BLL.DTOs.License;
 
 public class LicenseEditDto
 {
-    [Required]
     public string Id { get; set; } = string.Empty;
-
-    [Required]
     public LicenseCategory LicenseCategory { get; set; }
-
-    [Required]
     public string TradeName { get; set; } = string.Empty;
-
-    [Required]    
     public string ProductName { get; set; } = string.Empty;
-
-    [Required]
     public string ActiveIngredients { get; set; } = string.Empty;
-
-    [Required]
     public string DosageForm { get; set; } = string.Empty;
-
-    [Required]
     public string RegistrationNumber { get; set; } = string.Empty;
-
-    [Required]
     public DateOnly IssueDate { get; set; }
-
-    [Required]
     public DateOnly ExpiryDate { get; set; }
-
-    [Required]
     public string CurrentOwnerCompany { get; set; } = string.Empty;
-
-    [Required]
     public decimal AskingPrice { get; set; }
 
     public string? CurrentLicenseDocument { get; set; }
