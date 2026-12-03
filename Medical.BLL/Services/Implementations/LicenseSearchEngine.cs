@@ -152,7 +152,7 @@ public sealed class LicenseSearchEngine
     {
         if (string.IsNullOrWhiteSpace(query)) return null;
         string[] terms = Regex.Matches(query, @"[\p{L}\p{N}]+")
-            .Select(x => x.Value).Where(x => x.Length > 1).Take(8).ToArray();
+            .Select(x => x.Value).Where(x => x.Length > 0).Take(8).ToArray();
         return terms.Length == 0 ? null : string.Join(" OR ", terms.Select(x => $"\"{x.Replace("\"", "\"\"")}*\""));
     }
 
