@@ -1,5 +1,6 @@
 ﻿using Medical.BLL.Results;
 using Medical.BLL.DTOs.Account;
+using Medical.BLL.DTOs.Common;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
@@ -11,7 +12,7 @@ namespace Medical.BLL.Services
         Task<Result<RegisterDto>> RegisterAsync(RegisterDto model, CancellationToken cancellationToken);
         Task<Result> ConfirmEmailAsync(string userId, string token);
         Task<Result> LoginAsync(LoginDto model);
-        Task<Result<AuthenticationProperties>> ExternalLoginAsync(string provider, string redirectUrl);
+        Task<Result<ExternalLoginDto>> ExternalLoginAsync(string provider, string redirectUrl);
         Task<Result> ExternalLoginCallbackAsync(CancellationToken cancellationToken);
         Task<Result> LogoutAsync(ClaimsPrincipal User);
         Task<Result<bool>> HasPasswordAsync(string id);

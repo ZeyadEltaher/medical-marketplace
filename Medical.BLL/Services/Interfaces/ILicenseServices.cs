@@ -1,5 +1,6 @@
 using Medical.BLL.Results;
 using Medical.BLL.DTOs.License;
+using Medical.BLL.DTOs.Common;
 using Medical.DAL.Identity;
 
 namespace Medical.BLL.Services;
