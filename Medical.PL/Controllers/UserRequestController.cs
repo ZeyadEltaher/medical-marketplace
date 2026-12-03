@@ -4,7 +4,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Medical.PL.ViewModels.UserRequest;
-using Medical.BLL.ResultModels.UserRequest;
+using Medical.BLL.Results;
+using Medical.BLL.DTOs.UserRequest;
 using Medical.DAL.Constants;
 using Medical.PL.Mappers;
 
@@ -31,7 +32,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");    
             }
 
-            RequestDetailsResult result = await _requestServices.ViewRequestAsync(requestId, userId);
+            Result<RequestDetailsDto> result = await _requestServices.ViewRequestAsync(requestId, userId);
             
             if (!result.IsCompleted)
             {
@@ -69,7 +70,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            RequestSendResult result = await _requestServices.SendRequestAsync(licenseId, userId, cancellationToken);
+            Result result = await _requestServices.SendRequestAsync(licenseId, userId, cancellationToken);
 
             if (!result.IsCompleted)
             {
@@ -200,7 +201,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            RequestCancelResult result = await _requestServices.CancelRequestAsync(requestId, userId, cancellationToken);
+            Result result = await _requestServices.CancelRequestAsync(requestId, userId, cancellationToken);
 
             if (!result.IsCompleted)
             {
@@ -309,7 +310,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
             
-            RequestApproveResult result = await _requestServices.ApproveRequestAsync(requestId, userId, cancellationToken);
+            Result result = await _requestServices.ApproveRequestAsync(requestId, userId, cancellationToken);
 
             if (!result.IsCompleted)
             {
@@ -346,7 +347,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
             
-            RequestRejectResult result = await _requestServices.RejectRequestAsync(requestId, userId, cancellationToken);
+            Result result = await _requestServices.RejectRequestAsync(requestId, userId, cancellationToken);
 
             if (!result.IsCompleted)
             {
