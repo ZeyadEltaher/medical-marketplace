@@ -10,6 +10,7 @@ using Medical.BLL.Common;
 using Medical.BLL.Results;
 using Medical.BLL.DTOs.AdminDashboard;
 using Medical.PL.Mappers;
+using Medical.BLL.DTOs.Search;
 
 namespace Medical.PL.Controllers 
 {
@@ -19,12 +20,14 @@ namespace Medical.PL.Controllers
     { 
         private readonly IAdminDashboardServices _dashboardServices; 
         private readonly ILicenseServices _licenseServices;
+        private readonly IAdminLicenseSearchServices _adminSearchServices;
         public AdminDashboardController(
             IAdminDashboardServices dashboardServices,
             ILicenseServices licenseServices
         ){ 
             _dashboardServices = dashboardServices;
             _licenseServices = licenseServices;
+            _adminSearchServices = adminSearchServices;
         } 
         
         [HttpGet]

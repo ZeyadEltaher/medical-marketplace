@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Medical.BLL.Services;
 using Medical.BLL.Results;
 using Medical.BLL.DTOs.License;
+using Medical.BLL.DTOs.Search;
 using Medical.PL.ViewModels.License;
 using Medical.BLL.Common;
 using Medical.PL.Mappers;
@@ -14,21 +15,37 @@ namespace Medical.PL.Controllers
     public class LicenseController : Controller
     {
         private readonly ILicenseServices _licenseServices;
+        private readonly IMarketplaceSearchServices _marketplaceSearchServices;
         private readonly IUserProfileServices _userProfileServices;
         public LicenseController(
             ILicenseServices licenseServices,
-            IUserProfileServices userProfileServices
+            IUserProfileServices userProfileServices,
+            IMarketplaceSearchServices marketplaceSearchServices
         ){
             _licenseServices = licenseServices;
             _userProfileServices = userProfileServices;
+            _marketplaceSearchServices = marketplaceSearchServices;
         }
 
         [HttpGet]
         [Route("")]
         public async Task<IActionResult> List()
         {
-            List<LicenseListViewModel> models = (await _licenseServices.GetApprovedLicensesAsync()).Data!.Select(x => x.ToViewModel()).ToList();
+            var search = await _marketplaceSearchServices.SearchAsync(new LicenseSearchRequestDto { PageSize = 12 });
+            List<LicenseListViewModel> models = search.Data!.Items.Select(x => x.ToViewModel()).ToList();
             return View("List", models);
+        }
+
+
+        [HttpGet]
+        [Route("search")]
+        public async Task<IActionResult> Search([FromQuery] LicenseSearchRequestDto request, CancellationToken cancellationToken)
+        {
+            var result = await _marketplaceSearchServices.SearchAsync(request, cancellationToken);
+            if (!result.IsCompleted)
+                return Problem(result.ErrorMessage, statusCode: StatusCodes.Status500InternalServerError);
+
+            return Json(result.Data);
         }
 
         [HttpGet]

@@ -10,6 +10,7 @@ using Medical.BLL.Infrastructure.Files;
 using Medical.DAL.Context;
 using Medical.DAL.Identity;
 using Medical.DAL.Repository;
+using Medical.BLL.DTOs.Search;
 using Medical.DAL.Repositories;
 using Medical.BLL.Services.Interfaces;
 using Medical.BLL.Services.Implementations;
@@ -125,12 +126,16 @@ builder.Services.AddScoped<ILicenseDocumentStorage, PhysicalLicenseDocumentStora
 
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<ILicenseRepository, LicenseRepository>();
+builder.Services.AddScoped<ILicenseSearchRepository, LicenseSearchRepository>();
 builder.Services.AddScoped<IUserProfileRepository, UserProfileRepository>();
 builder.Services.AddScoped<ILicenseTransferRequestRepository, LicenseTransferRequestRepository>();
 
 builder.Services.AddScoped<IEmailServices, SmtpEmailServices>();
 builder.Services.AddScoped<IAccountServices, AccountServices>();
 builder.Services.AddScoped<ILicenseServices, LicenseServices>();
+builder.Services.AddScoped<LicenseSearchEngine>();
+builder.Services.AddScoped<IMarketplaceSearchServices, MarketplaceSearchServices>();
+builder.Services.AddScoped<IAdminLicenseSearchServices, AdminLicenseSearchServices>();
 builder.Services.AddScoped<IUserProfileServices, UserProfileServices>();
 builder.Services.AddScoped<IUserRequestServices, UserRequestServices>();
 builder.Services.AddScoped<IAdminDashboardServices, AdminDashboardServices>();
