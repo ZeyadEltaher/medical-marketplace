@@ -3,13 +3,13 @@ using Medical.DAL.Repository;
 using Medical.DAL.Entities;
 using Medical.DAL.Context;
 using Medical.BLL.Mappers;
-using Medical.BLL.ViewModels;
-using Medical.BLL.ViewModels.UserProfile;
+using Medical.BLL.Dtos;
+using Medical.BLL.DTOs.UserProfile;
 using Medical.BLL.ResultModels.UserProfile;
 using Microsoft.AspNetCore.Identity;
 using System.Data;
 using Microsoft.EntityFrameworkCore;
-using Medical.BLL.ViewModels.License;
+using Medical.BLL.DTOs.License;
 using Medical.BLL.Mapperss;
 using Medical.BLL.Infrastructure.Lock.Constants;
 using Medical.BLL.Infrastructure.Lock.Interfaces;
@@ -40,7 +40,7 @@ namespace Medical.BLL.Services
             _lockProvider = lockProvider;
         }
         
-        public async Task<ProfileEditViewModel?> GetProfileEditModelAsync(string userId)
+        public async Task<ProfileEditDto?> GetProfileEditModelAsync(string userId)
         {
             UserProfile? profile = await _userProfileRepo.GetWithUserByUserIdAsync(userId);
 
@@ -49,10 +49,10 @@ namespace Medical.BLL.Services
                 return null; 
             }
 
-            return profile.ToProfileEditViewModel();
+            return profile.ToProfileEditDto();
         }
 
-        public async Task<ProfileDetailsViewModel?> GetProfileDetailsModelAsync(string userId)
+        public async Task<ProfileDetailsDto?> GetProfileDetailsModelAsync(string userId)
         {
             UserProfile? profile = await _userProfileRepo.GetWithUserByUserIdAsync(userId);
 
@@ -61,18 +61,18 @@ namespace Medical.BLL.Services
                 return null; 
             }
 
-            return profile.ToProfileDetailsViewModel();
+            return profile.ToProfileDetailsDto();
         }
 
-        public async Task<List<LicenseListViewModel>> GetUserLicensesAsync(string userId)
+        public async Task<List<LicenseListDto>> GetUserLicensesAsync(string userId)
         {
             List<License> licenses = await _licenseRepo.GetByOwnerIdAsync(userId);
             
-            List<LicenseListViewModel> models = new List<LicenseListViewModel>();
+            List<LicenseListDto> models = new List<LicenseListDto>();
             
             foreach (License license in licenses)
             {
-                LicenseListViewModel model = license.ToLicenseListViewModel();
+                LicenseListDto model = license.ToLicenseListDto();
                 models.Add(model);
             }
 
@@ -99,7 +99,7 @@ namespace Medical.BLL.Services
             return false;
         }
 
-        public async Task<ProfileEditResult> UpdateAsync(string userId, ProfileEditViewModel model, CancellationToken cancellationToken)
+        public async Task<ProfileEditResult> UpdateAsync(string userId, ProfileEditDto model, CancellationToken cancellationToken)
         {
             await using var userLock = await _lockProvider.TryAcquireAsync(
                 $"user:id:{userId}",

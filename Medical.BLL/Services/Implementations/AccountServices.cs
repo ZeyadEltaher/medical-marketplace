@@ -9,7 +9,7 @@ using Medical.DAL.Entities;
 using Medical.DAL.Context;
 using Medical.BLL.Helpers;
 using Medical.BLL.Mappers;
-using Medical.BLL.ViewModels.Account;
+using Medical.BLL.DTOs.Account;
 using Medical.BLL.ResultModels.Account;
 using Medical.BLL.Infrastructure.Lock.Constants;
 using Medical.BLL.Infrastructure.Lock.Interfaces;
@@ -42,7 +42,7 @@ namespace Medical.BLL.Services.Implementations
         }
 
 
-        public async Task<RegisterResult> RegisterAsync(RegisterViewModel model, CancellationToken cancellationToken)
+        public async Task<RegisterResult> RegisterAsync(RegisterDto model, CancellationToken cancellationToken)
         {
             ApplicationUser? user;
             Dictionary<string, List<string>> errors = new ();
@@ -111,7 +111,7 @@ namespace Medical.BLL.Services.Implementations
         }
 
 
-        public async Task<LoginResult> LoginAsync(LoginViewModel model)
+        public async Task<LoginResult> LoginAsync(LoginDto model)
         {
             ApplicationUser? user = await _userManager.FindByEmailAsync(model.Email!);
 
@@ -283,14 +283,14 @@ namespace Medical.BLL.Services.Implementations
         }       
 
 
-        public async Task<IdentityResult> AddPasswordAsync(string id, AddPasswordViewModel model)
+        public async Task<IdentityResult> AddPasswordAsync(string id, AddPasswordDto model)
         {
             ApplicationUser? user = await _userManager.FindByIdAsync(id);
             return await _userManager.AddPasswordAsync(user!, model.NewPassword);
         }
 
 
-        public async Task<ChangePasswordResult> ChangePasswordAsync(string id, ChangePasswordViewModel model)
+        public async Task<ChangePasswordResult> ChangePasswordAsync(string id, ChangePasswordDto model)
         {
             ApplicationUser? user = await _userManager.FindByIdAsync(id);
 

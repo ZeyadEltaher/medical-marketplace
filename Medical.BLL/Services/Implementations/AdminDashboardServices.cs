@@ -1,7 +1,7 @@
 using Medical.DAL.Identity;
 using Medical.BLL.Mappers;
 using Medical.BLL.Services.Interfaces;
-using Medical.BLL.ViewModels.AdminDashboard;
+using Medical.BLL.DTOs.AdminDashboard;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Medical.BLL.ResultModels.AdminDashboardd;
@@ -23,18 +23,18 @@ namespace Medical.BLL.Services.Implementations
             _logger = logger;
         }
 
-        public async Task<List<UserListViewModel>> ListUsersAsync()
+        public async Task<List<UserListDto>> ListUsersAsync()
         {
             List<ApplicationUser> users = await _userManager.Users
                 .Where(x => x.EmailConfirmed == true)
                 .Include(x => x.Profile)
                 .ToListAsync();
 
-            List<UserListViewModel> models = new();
+            List<UserListDto> models = new();
             
             foreach (ApplicationUser user in users) 
             { 
-                UserListViewModel model = user.ToUserListViewModel(); 
+                UserListDto model = user.ToUserListDto(); 
                 models.Add(model); 
             }
 
@@ -55,7 +55,7 @@ namespace Medical.BLL.Services.Implementations
                     return UserGetDetailsModelResult.Failure("User wasn't found.", AdminFailureReason.UserNotFound);
                 }
 
-                UserDetailsViewModel model = user.ToUserDetailsViewModel();
+                UserDetailsDto model = user.ToUserDetailsDto();
                 return UserGetDetailsModelResult.Success(model);
             }
 

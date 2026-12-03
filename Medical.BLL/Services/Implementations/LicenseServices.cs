@@ -7,7 +7,7 @@ using Medical.DAL.Entities;
 using Medical.BLL.Mappers;
 using Medical.BLL.Helpers;
 using Medical.BLL.Common;
-using Medical.BLL.ViewModels.License;
+using Medical.BLL.DTOs.License;
 using Medical.BLL.ResultModels.License;
 using Medical.BLL.Infrastructure.Lock.Constants;
 using Medical.BLL.Infrastructure.Lock.Interfaces;
@@ -39,7 +39,7 @@ namespace Medical.BLL.Services
             _cache = cache;
         }
  
-        public async Task<LicenseCacheResult> CacheLicenseAsync(LicenseCreateViewModel model, string path)
+        public async Task<LicenseCacheResult> CacheLicenseAsync(LicenseCreateDto model, string path)
         {
             model.ModelId ??= Guid.NewGuid().ToString();
 
@@ -75,7 +75,7 @@ namespace Medical.BLL.Services
             return LicenseCacheResult.Success(returnUrl, model.ModelId);
         }
 
-        public async Task<LicenseRefreshCacheExpiryResult> RefreshCachedLicenseExpiryAsync(LicenseCreateViewModel model)
+        public async Task<LicenseRefreshCacheExpiryResult> RefreshCachedLicenseExpiryAsync(LicenseCreateDto model)
         {
             TimeSpan expiry = LicenseDraftKeys.Expiry();
             string documentKey = LicenseDraftKeys.Document(model.ModelId);
@@ -100,7 +100,7 @@ namespace Medical.BLL.Services
         public async Task<LicenseRestoreResult> RestoreLicenseAsync(string modelId)
         {
             string modelKey = LicenseDraftKeys.Model(modelId);
-            LicenseCreateViewModel? model = await _cache.StringGetAsync<LicenseCreateViewModel>(modelKey);
+            LicenseCreateDto? model = await _cache.StringGetAsync<LicenseCreateDto>(modelKey);
             return LicenseRestoreResult.Success(model);
         }
 
@@ -109,7 +109,7 @@ namespace Medical.BLL.Services
             return await _productRepo.GetAllNamesAsync();
         }
 
-        public async Task<LicenseOwnerViewModel> GetLicenseOwnerAsync(string licenseId)
+        public async Task<LicenseOwnerDto> GetLicenseOwnerAsync(string licenseId)
         {
             License? license = await _licenseRepo.GetByIdAsync(licenseId);
 
@@ -125,63 +125,63 @@ namespace Medical.BLL.Services
                 return null!; 
             }
 
-            return profile.ToLicenseOwnerViewModel();
+            return profile.ToLicenseOwnerDto();
         }
 
-        public async Task<List<LicenseListViewModel>> GetAllAsync()
+        public async Task<List<LicenseListDto>> GetAllAsync()
         {
             List<License> licenses = await _licenseRepo.GetAllAsync();
 
-            List<LicenseListViewModel> models = new();
+            List<LicenseListDto> models = new();
 
             foreach (License license in licenses)
             {
-                LicenseListViewModel model = license.ToLicenseListViewModel();
+                LicenseListDto model = license.ToLicenseListDto();
                 models.Add(model);
             }
 
             return models;
         }
 
-        public async Task<List<LicenseListViewModel>> GetPendingLicensesAsync()
+        public async Task<List<LicenseListDto>> GetPendingLicensesAsync()
         {
             List<License> licenses = await _licenseRepo.GetPendingAsync();
 
-            List<LicenseListViewModel> models = new();
+            List<LicenseListDto> models = new();
 
             foreach (License license in licenses)
             {
-                LicenseListViewModel model = license.ToLicenseListViewModel();
+                LicenseListDto model = license.ToLicenseListDto();
                 models.Add(model);
             }
 
             return models;
         }
 
-        public async Task<List<LicenseListViewModel>> GetApprovedLicensesAsync()
+        public async Task<List<LicenseListDto>> GetApprovedLicensesAsync()
         {
             List<License> licenses = await _licenseRepo.GetApprovedAsync();
 
-            List<LicenseListViewModel> models = new();
+            List<LicenseListDto> models = new();
 
             foreach (License license in licenses)
             {
-                LicenseListViewModel model = license.ToLicenseListViewModel();
+                LicenseListDto model = license.ToLicenseListDto();
                 models.Add(model);
             }
 
             return models;
         }
 
-        public async Task<List<LicenseListViewModel>> GetRejectedLicensesAsync()
+        public async Task<List<LicenseListDto>> GetRejectedLicensesAsync()
         {
             List<License> licenses = await _licenseRepo.GetRejectedAsync();
 
-            List<LicenseListViewModel> models = new();
+            List<LicenseListDto> models = new();
 
             foreach (License license in licenses)
             {
-                LicenseListViewModel model = license.ToLicenseListViewModel();
+                LicenseListDto model = license.ToLicenseListDto();
                 models.Add(model);
             }
 
@@ -204,7 +204,7 @@ namespace Medical.BLL.Services
                     return LicenseGetDetailsModelResult.Failure("You don't have the right to edit this license", LicenseFailureReason.Unauthorized);
                 } 
 
-                LicenseDetailsViewModel model = license.ToLicenseDetailsViewModel();
+                LicenseDetailsDto model = license.ToLicenseDetailsDto();
                 return LicenseGetDetailsModelResult.Success(model);
             }
             
@@ -232,7 +232,7 @@ namespace Medical.BLL.Services
                 } 
 
                 List<string> productNames = await _productRepo.GetAllNamesAsync();
-                LicenseEditViewModel model = license.ToLicenseEditViewModel(productNames);
+                LicenseEditDto model = license.ToLicenseEditDto(productNames);
                 return LicenseGetEditModelResult.Success(model);      
             }
 
@@ -243,7 +243,7 @@ namespace Medical.BLL.Services
             }     
         }
 
-        public async Task<LicenseCreateResult> CreateAsync(LicenseCreateViewModel model, string ownerId, CancellationToken cancellationToken)
+        public async Task<LicenseCreateResult> CreateAsync(LicenseCreateDto model, string ownerId, CancellationToken cancellationToken)
         {
             await using var userLock = await _lockProvider.TryAcquireAsync(
                 $"license:user:{ownerId}",
@@ -346,7 +346,7 @@ namespace Medical.BLL.Services
             }
         }
 
-        public async Task<LicenseEditResult> UpdateAsync(LicenseEditViewModel model, string licenseId, string userId, CancellationToken cancellationToken)
+        public async Task<LicenseEditResult> UpdateAsync(LicenseEditDto model, string licenseId, string userId, CancellationToken cancellationToken)
         {
             await using var licenseLock = await _lockProvider.TryAcquireAsync(
                 $"license:id:{licenseId}",

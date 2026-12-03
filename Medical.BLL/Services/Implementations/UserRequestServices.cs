@@ -4,7 +4,7 @@ using Medical.DAL.Repositories;
 using Medical.DAL.Repository;
 using Medical.BLL.Common;
 using Medical.BLL.ResultModels.UserRequest;
-using Medical.BLL.ViewModels.UserRequest;
+using Medical.BLL.DTOs.UserRequest;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Medical.DAL.Constants;
@@ -31,25 +31,25 @@ namespace Medical.BLL.Services
             _logger = logger;
         }
 
-        public async Task<List<RequestListViewModel>> ListReceivedRequestsAsync(string userId, RequestStatus? status = null)
+        public async Task<List<RequestListDto>> ListReceivedRequestsAsync(string userId, RequestStatus? status = null)
         {
-            List<RequestListViewModel> models = new();
+            List<RequestListDto> models = new();
             List<LicenseTransferRequest> requests = await _requestRepo.GetReceivedRequests(userId, status);
             foreach (LicenseTransferRequest request in requests)
             {
-                RequestListViewModel model = request.ToRequestListViewModel();
+                RequestListDto model = request.ToRequestListDto();
                 models.Add(model);
             }
             return models;
         }
 
-        public async Task<List<RequestListViewModel>> ListSentRequestsAsync(string userId, RequestStatus? status = null)
+        public async Task<List<RequestListDto>> ListSentRequestsAsync(string userId, RequestStatus? status = null)
         {
-            List<RequestListViewModel> models = new();
+            List<RequestListDto> models = new();
             List<LicenseTransferRequest> requests = await _requestRepo.GetSentRequests(userId, status);
             foreach (LicenseTransferRequest request in requests)
             {
-                RequestListViewModel model = request.ToRequestListViewModel();
+                RequestListDto model = request.ToRequestListDto();
                 models.Add(model);
             }
             return models;
@@ -74,7 +74,7 @@ namespace Medical.BLL.Services
                     return RequestDetailsResult.Failure("You don't have the right to see this request.", RequestFailureReason.Unauthorized);
                 }
 
-                RequestDetailsViewModel model = request.ToRequestDetailsViewModel();
+                RequestDetailsDto model = request.ToRequestDetailsDto();
                 return RequestDetailsResult.Success(model, isSeller, isBuyer);
             }
 
