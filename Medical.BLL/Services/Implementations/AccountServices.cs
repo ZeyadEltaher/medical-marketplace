@@ -158,14 +158,14 @@ namespace Medical.BLL.Services.Implementations
 
             if (info == null)
             {
-                return ExternalResult.Failure("Error loading external login information.");
+                return Result.Failure("Error loading external login information.");
             }
 
             string? email = info.Principal.FindFirstValue(ClaimTypes.Email);
             
             if (string.IsNullOrEmpty(email))
             {
-                return ExternalResult.Failure("Email claim was not provided by the external login provider.");
+                return Result.Failure("Email claim was not provided by the external login provider.");
             }
 
             string normalizedEmail = email.Trim().ToUpperInvariant();
@@ -178,7 +178,7 @@ namespace Medical.BLL.Services.Implementations
                 cancellationToken);
 
             if (accountLock is null)
-                return ExternalResult.Failure("The account is currently being processed. Please try again.");
+                return Result.Failure("The account is currently being processed. Please try again.");
 
             var strategy = _context.Database.CreateExecutionStrategy();
 
@@ -199,10 +199,10 @@ namespace Medical.BLL.Services.Implementations
                         if (!updateLastLoginResult.Succeeded)
                         {
                             await transaction.RollbackAsync(CancellationToken.None);
-                            return ExternalResult.Failure($"Failed to confirm email {user.Email}.");
+                            return Result.Failure($"Failed to confirm email {user.Email}.");
                         }
                         await transaction.CommitAsync(cancellationToken); // early return
-                        return ExternalResult.Success();
+                        return Result.Success();
                     }
 
                     // (login not exists) => because of (user not exists)
@@ -214,14 +214,14 @@ namespace Medical.BLL.Services.Implementations
                         if (!createUserResult.Succeeded)
                         {
                             await transaction.RollbackAsync(CancellationToken.None);
-                            return ExternalResult.Failure($"Failed to create an account from {info.LoginProvider}."); 
+                            return Result.Failure($"Failed to create an account from {info.LoginProvider}."); 
                         }
 
                         IdentityResult addRoleResult = await _userManager.AddToRoleAsync(user, RoleName.User.ToString());
                         if (!addRoleResult.Succeeded)
                         {
                             await transaction.RollbackAsync(CancellationToken.None);
-                            return ExternalResult.Failure("Falied to assign role to the account.");
+                            return Result.Failure("Falied to assign role to the account.");
                         }
 
                         UserProfile newProfile = new UserProfile { UserId = user.Id } ;
@@ -236,7 +236,7 @@ namespace Medical.BLL.Services.Implementations
                         if (!confirmEmailResult.Succeeded)
                         {
                             await transaction.RollbackAsync(CancellationToken.None);
-                            return ExternalResult.Failure($"Failed to confirm email {user.Email}.");
+                            return Result.Failure($"Failed to confirm email {user.Email}.");
                         }
                     }
 
@@ -245,11 +245,11 @@ namespace Medical.BLL.Services.Implementations
                     if (!addLoginResult.Succeeded)
                     {
                         await transaction.RollbackAsync(CancellationToken.None);
-                        return ExternalResult.Failure($"Failed to add login from {info.LoginProvider}.");
+                        return Result.Failure($"Failed to add login from {info.LoginProvider}.");
                     }
                     await transaction.CommitAsync(cancellationToken);
                     await _signInManager.SignInAsync(user, isPersistent: false);
-                    return ExternalResult.Success();
+                    return Result.Success();
                 }
                 
                 catch (OperationCanceledException)
@@ -261,7 +261,7 @@ namespace Medical.BLL.Services.Implementations
                 catch (Exception)
                 {
                     await transaction.RollbackAsync(CancellationToken.None);
-                    return ExternalResult.Failure("An unexpected error occurred. Please try again later.");
+                    return Result.Failure("An unexpected error occurred. Please try again later.");
                 }
             });
         }
