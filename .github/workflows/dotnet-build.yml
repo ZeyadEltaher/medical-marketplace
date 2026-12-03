@@ -29,3 +29,5 @@ jobs:
 
       - name: Build
         run: dotnet build Medical.slnx --configuration Release --no-restore
+
+# Builds the complete solution after architecture refactors.
