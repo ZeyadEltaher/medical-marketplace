@@ -3,7 +3,7 @@ using System.Security.Claims;
 using Medical.BLL.Services;
 using Medical.BLL.ResultModels.License;
 using Medical.BLL.ViewModels.License;
-using Medical.BLL.Constants;
+using Medical.BLL.Common;
 
 
 namespace Medical.PL.Controllers

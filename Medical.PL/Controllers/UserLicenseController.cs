@@ -4,7 +4,7 @@ using Medical.BLL.Services;
 using Medical.BLL.ViewModels.License;
 using Microsoft.AspNetCore.Authorization;
 using Medical.BLL.ResultModels.License;
-using Medical.BLL.Constants;
+using Medical.BLL.Common;
 using System.ComponentModel;
 
 namespace Medical.PL.Controllers

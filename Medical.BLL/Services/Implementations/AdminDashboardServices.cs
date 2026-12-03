@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Medical.BLL.ResultModels.AdminDashboardd;
 using Microsoft.Extensions.Logging;
-using Medical.BLL.Constants;
+using Medical.BLL.Common;
 
 namespace Medical.BLL.Services.Implementations
 {

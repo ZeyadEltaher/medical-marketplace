@@ -1,4 +1,4 @@
-using Medical.BLL.Constants;
+using Medical.BLL.Common;
 using Medical.BLL.ViewModels.AdminDashboard;
 
 namespace Medical.BLL.ResultModels.AdminDashboardd
