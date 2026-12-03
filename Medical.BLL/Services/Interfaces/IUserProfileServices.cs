@@ -6,11 +6,11 @@ namespace Medical.BLL.Services;
 
 public interface IUserProfileServices
 {
-    Task<ProfileEditDto?> GetProfileEditModelAsync(string userId);
-    Task<ProfileDetailsDto?> GetProfileDetailsModelAsync(string userId);
-    Task<bool> CheckCompletionByUserIdAsync(string userId);
-    Task<bool> CheckCompletionByEmailAsync(string userId);
-    Task<List<LicenseListDto>> GetUserLicensesAsync(string userId);
+    Task<Result<ProfileEditDto>> GetProfileEditModelAsync(string userId);
+    Task<Result<ProfileDetailsDto>> GetProfileDetailsModelAsync(string userId);
+    Task<Result<bool>> CheckCompletionByUserIdAsync(string userId);
+    Task<Result<bool>> CheckCompletionByEmailAsync(string userId);
+    Task<Result<List<LicenseListDto>>> GetUserLicensesAsync(string userId);
     Task<Result> UpdateAsync(string userId, ProfileEditDto model, CancellationToken cancellationToken);
-    Task<bool> IsLicenseOwnerAsync(string licenseId, string ownerId);
+    Task<Result<bool>> IsLicenseOwnerAsync(string licenseId, string ownerId);
 }
