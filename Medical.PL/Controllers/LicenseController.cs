@@ -5,7 +5,6 @@ using Medical.BLL.Results;
 using Medical.BLL.DTOs.License;
 using Medical.PL.ViewModels.License;
 using Medical.BLL.Common;
-using Medical.BLL.DTOs.License;
 using Medical.PL.Mappers;
 
 
@@ -137,7 +136,9 @@ namespace Medical.PL.Controllers
             // Same idea as PATH 2: cache, redirect to complete the profile, then return.
             if (!isCompleted)
             {
-                Result cacheResult = await _licenseServices.CacheLicenseAsync(model, Request.Path);
+                LicenseCreateDto dto = model.ToDto();
+                Result cacheResult = await _licenseServices.CacheLicenseAsync(dto, Request.Path);
+                dto.ApplyTo(model);
                 string? returnUrl = cacheResult.ReturnUrl;
                 return RedirectToAction("Complete", "UserProfile", new {returnUrl});
             }
@@ -160,7 +161,9 @@ namespace Medical.PL.Controllers
                     return View("Create", model);
                 }
 
-                Result cacheResult = await _licenseServices.CacheLicenseAsync(model, Request.Path);
+                LicenseCreateDto dto = model.ToDto();
+                Result cacheResult = await _licenseServices.CacheLicenseAsync(dto, Request.Path);
+                dto.ApplyTo(model);
                 if (!cacheResult.IsCompleted)
                 {
                     ModelState.AddModelError(cacheResult.ErrorKey, cacheResult.ErrorMessage);

@@ -148,7 +148,7 @@ namespace Medical.PL.Controllers
                 return View("Edit", model);
             }
 
-            Result result = await _userProfileServices.UpdateAsync(userId, model, cancellationToken);
+            Result result = await _userProfileServices.UpdateAsync(userId, model.ToDto(), cancellationToken);
 
             if (!result.IsCompleted)
             {
