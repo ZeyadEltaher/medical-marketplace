@@ -53,7 +53,7 @@ namespace Medical.PL.Controllers
             ViewBag.IsSeller = result.IsSeller;
             ViewBag.IsBuyer = result.IsBuyer;
 
-            RequestDetailsViewModel model = result.Model.ToViewModel();
+            RequestDetailsViewModel model = result.Model!.ToViewModel();
 
             return View("Details", model);
         }

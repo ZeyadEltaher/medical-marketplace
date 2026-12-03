@@ -70,7 +70,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Details", "UserLicense", new {licenseId}); // // redirect not just view (db failures require resending the request)
             }
 
-            LicenseDetailsViewModel model = result.Model.ToViewModel();
+            LicenseDetailsViewModel model = result.Model!.ToViewModel();
             return View("Details", model);
         }
 
@@ -137,7 +137,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Edit", "UserLicense", new {licenseId}); // // redirect not just view (db failures require resending the request)
             }
 
-            LicenseEditViewModel model = result.Model.ToViewModel();
+            LicenseEditViewModel model = result.Model!.ToViewModel();
             return View("Edit", model);
         }
 

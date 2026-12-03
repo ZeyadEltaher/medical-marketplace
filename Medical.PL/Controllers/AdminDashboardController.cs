@@ -5,9 +5,9 @@ using Medical.PL.ViewModels.AdminDashboard;
 using Medical.BLL.Services;
 using Medical.PL.ViewModels.License;
 using Medical.DAL.Identity;
-using Medical.BLL.Results;
 using Medical.BLL.DTOs.License;
 using Medical.BLL.Common;
+using Medical.BLL.Results;
 using Medical.BLL.Results;
 using Medical.BLL.DTOs.AdminDashboard;
 using Medical.PL.Mappers;
@@ -68,7 +68,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("ViewUser", "AdminDashboard", new {userId}); // // redirect not just view (db failures require resending the request)
             }
 
-            UserDetailsViewModel model = result.Model.ToViewModel();
+            UserDetailsViewModel model = result.Model!.ToViewModel();
 
             return View("ViewUser", model);
         }
@@ -96,7 +96,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("ViewLicense", "AdminDashboard", new {licenseId}); // // redirect not just view (db failures require resending the request)
             }
 
-            LicenseDetailsViewModel model = result.Model.ToViewModel();
+            LicenseDetailsViewModel model = result.Model!.ToViewModel();
 
             return View("ViewLicense", model);
         }
