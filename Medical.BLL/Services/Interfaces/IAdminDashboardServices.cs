@@ -1,4 +1,4 @@
-using Medical.BLL.ResultModels.AdminDashboardd;
+using Medical.BLL.ResultModels.AdminDashboard;
 using Medical.BLL.DTOs.AdminDashboard;
 
 namespace Medical.BLL.Services.Interfaces

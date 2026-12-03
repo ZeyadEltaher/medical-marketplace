@@ -1,4 +1,4 @@
-using Medical.BLL.ViewModels.License;
+using Medical.BLL.DTOs.License;
 
 namespace Medical.BLL.ResultModels.License
 {
@@ -7,7 +7,7 @@ namespace Medical.BLL.ResultModels.License
         public bool IsCompleted;
         public string ErrorKey { get; set; } = string.Empty;
         public string ErrorMessage { get; set; } = string.Empty;
-        public LicenseCreateViewModel? Model { get; set; }
+        public LicenseCreateDto? Model { get; set; }
         public static LicenseRestoreResult Success(LicenseCreateViewModel? model)
         {
             return new LicenseRestoreResult

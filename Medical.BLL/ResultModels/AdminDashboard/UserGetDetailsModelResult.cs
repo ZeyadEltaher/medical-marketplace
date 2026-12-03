@@ -1,7 +1,7 @@
 using Medical.BLL.Common;
 using Medical.BLL.DTOs.AdminDashboard;
 
-namespace Medical.BLL.ResultModels.AdminDashboardd
+namespace Medical.BLL.ResultModels.AdminDashboard
 {
     public class UserGetDetailsModelResult
     {
