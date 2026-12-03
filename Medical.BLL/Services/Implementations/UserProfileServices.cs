@@ -86,11 +86,7 @@ namespace Medical.BLL.Services
         public async Task<Result<bool>> CheckCompletionByEmailAsync(string email)
         {
             UserProfile? userProfile = await _userProfileRepo.GetByEmailAsync(email);
-            if (userProfile != null)
-            {
-                return userProfile.IsCompleted;
-            }
-            return false;
+            return Result<bool>.Success(userProfile?.IsCompleted ?? false);
         }
 
         public async Task<Result> UpdateAsync(string userId, ProfileEditDto model, CancellationToken cancellationToken)
