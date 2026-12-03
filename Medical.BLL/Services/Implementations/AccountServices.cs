@@ -43,7 +43,7 @@ namespace Medical.BLL.Services.Implementations
         }
 
 
-        public async Task<Result<RegisterDto>> RegisterAsync(RegisterDto model, CancellationToken cancellationToken)
+        public async Task<Result<RegisterResultDto>> RegisterAsync(RegisterDto model, CancellationToken cancellationToken)
         {
             ApplicationUser? user;
             Dictionary<string, List<string>> errors = new ();
@@ -52,7 +52,7 @@ namespace Medical.BLL.Services.Implementations
             if (user != null && user.EmailConfirmed)
             {
                 errors[nameof(model.Email)] = new List<string> {"An account with this email already exists. Please sign in instead."};
-                return Result<RegisterDto>.ValidationFailure(errors);
+                return Result<RegisterResultDto>.ValidationFailure(errors);
             }
 
             if (user == null)
@@ -71,7 +71,7 @@ namespace Medical.BLL.Services.Implementations
                         {
                             await transaction.RollbackAsync(CancellationToken.None);
                             errors = resultCreateUser.AddErrors();
-                            return Result<RegisterDto>.ValidationFailure(errors);
+                            return Result<RegisterResultDto>.ValidationFailure(errors);
                         }
 
                         IdentityResult resultAddRole = await _userManager.AddToRoleAsync(user, RoleName.User.ToString());
@@ -79,12 +79,12 @@ namespace Medical.BLL.Services.Implementations
                         {
                             await transaction.RollbackAsync(CancellationToken.None);
                             errors = resultAddRole.AddErrors();
-                            return Result<RegisterDto>.ValidationFailure(errors);
+                            return Result<RegisterResultDto>.ValidationFailure(errors);
                         }
 
                         await transaction.CommitAsync(cancellationToken);
                         string token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-                        return Result<RegisterDto>.Success(new RegisterDto { UserId = user.Id, Token = token });
+                        return Result<RegisterResultDto>.Success(new RegisterResultDto { UserId = user.Id, Token = token });
                     }
                     catch (OperationCanceledException)
                     {
@@ -95,13 +95,13 @@ namespace Medical.BLL.Services.Implementations
                     {
                         await transaction.RollbackAsync(CancellationToken.None);
                         errors[string.Empty] = new List<string> {"An unexpected error occurred. Please try again later."};
-                        return Result<RegisterDto>.ValidationFailure(errors);
+                        return Result<RegisterResultDto>.ValidationFailure(errors);
                     }  
                 });         
             }
 
             string token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            return Result<RegisterDto>.Success(new RegisterDto { UserId = user.Id, Token = token });
+            return Result<RegisterResultDto>.Success(new RegisterResultDto { UserId = user.Id, Token = token });
         }
 
 

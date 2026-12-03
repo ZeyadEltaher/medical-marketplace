@@ -80,7 +80,7 @@ namespace Medical.PL.Controllers
                 return View("Register", model);
             }
 
-            Result<RegisterDto> registerResult = await _accountServices.RegisterAsync(model.ToDto(), cancellationToken);
+            Result<RegisterResultDto> registerResult = await _accountServices.RegisterAsync(model.ToDto(), cancellationToken);
 
             if (!registerResult.IsSuccess)
             {
