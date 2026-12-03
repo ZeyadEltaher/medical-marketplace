@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Medical.BLL.Services;
 using Medical.PL.ViewModels.UserProfile;
-using Medical.BLL.ResultModels.UserProfile;
+using Medical.BLL.Results;
 using Medical.PL.Mappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -76,7 +76,7 @@ namespace Medical.PL.Controllers
                 return View("Complete", model);
             }
 
-            ProfileEditResult result = await _userProfileServices.UpdateAsync(userId, model.ToDto(), cancellationToken);
+            Result result = await _userProfileServices.UpdateAsync(userId, model.ToDto(), cancellationToken);
 
             if (!result.IsCompleted)
             {
@@ -148,7 +148,7 @@ namespace Medical.PL.Controllers
                 return View("Edit", model);
             }
 
-            ProfileEditResult result = await _userProfileServices.UpdateAsync(userId, model, cancellationToken);
+            Result result = await _userProfileServices.UpdateAsync(userId, model, cancellationToken);
 
             if (!result.IsCompleted)
             {
