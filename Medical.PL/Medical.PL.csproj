@@ -23,6 +23,7 @@
 
 	<ItemGroup>
 	  <ProjectReference Include="..\Medical.BLL\Medical.BLL.csproj" />
+	  <ProjectReference Include="..\Medical.DAL\Medical.DAL.csproj" />
 	</ItemGroup>
 
 </Project>
