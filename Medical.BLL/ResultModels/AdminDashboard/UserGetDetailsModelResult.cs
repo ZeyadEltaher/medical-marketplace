@@ -1,5 +1,5 @@
 using Medical.BLL.Common;
-using Medical.BLL.ViewModels.AdminDashboard;
+using Medical.BLL.DTOs.AdminDashboard;
 
 namespace Medical.BLL.ResultModels.AdminDashboardd
 {
@@ -8,9 +8,9 @@ namespace Medical.BLL.ResultModels.AdminDashboardd
         public bool IsCompleted { get; private set; }
         public string ErrorMessage { get; private set; } = string.Empty;
         public AdminFailureReason? FailureReason { get; private set; }
-        public UserDetailsViewModel Model { get; private set; } = null!;
+        public UserDetailsDto Model { get; private set; } = null!;
 
-        public static UserGetDetailsModelResult Success (UserDetailsViewModel model)
+        public static UserGetDetailsModelResult Success (UserDetailsDto model)
         {
             return new UserGetDetailsModelResult
             {
