@@ -38,31 +38,31 @@ namespace Medical.BLL.Services
             _lockProvider = lockProvider;
         }
         
-        public async Task<ProfileEditDto?> GetProfileEditModelAsync(string userId)
+        public async Task<Result<ProfileEditDto>> GetProfileEditModelAsync(string userId)
         {
             UserProfile? profile = await _userProfileRepo.GetWithUserByUserIdAsync(userId);
 
             if (profile == null) 
             {
-                return null; 
+                return Result<ProfileEditDto>.Failure("Profile wasn't found.");
             }
 
-            return profile.ToProfileEditDto();
+            return Result<ProfileEditDto>.Success(profile.ToProfileEditDto());
         }
 
-        public async Task<ProfileDetailsDto?> GetProfileDetailsModelAsync(string userId)
+        public async Task<Result<ProfileDetailsDto>> GetProfileDetailsModelAsync(string userId)
         {
             UserProfile? profile = await _userProfileRepo.GetWithUserByUserIdAsync(userId);
 
             if (profile == null) 
             {
-                return null; 
+                return Result<ProfileDetailsDto>.Failure("Profile wasn't found.");
             }
 
-            return profile.ToProfileDetailsDto();
+            return Result<ProfileDetailsDto>.Success(profile.ToProfileDetailsDto());
         }
 
-        public async Task<List<LicenseListDto>> GetUserLicensesAsync(string userId)
+        public async Task<Result<List<LicenseListDto>>> GetUserLicensesAsync(string userId)
         {
             List<License> licenses = await _licenseRepo.GetByOwnerIdAsync(userId);
             
@@ -74,20 +74,16 @@ namespace Medical.BLL.Services
                 models.Add(model);
             }
 
-            return models;
+            return Result<List<LicenseListDto>>.Success(models);
         }
 
-        public async Task<bool> CheckCompletionByUserIdAsync(string userId)
+        public async Task<Result<bool>> CheckCompletionByUserIdAsync(string userId)
         {
             UserProfile? userProfile = await _userProfileRepo.GetByUserIdAsync(userId);
-            if (userProfile != null)
-            {
-                return userProfile.IsCompleted;
-            }
-            return false;
+            return Result<bool>.Success(userProfile?.IsCompleted ?? false);
         }
 
-        public async Task<bool> CheckCompletionByEmailAsync(string email)
+        public async Task<Result<bool>> CheckCompletionByEmailAsync(string email)
         {
             UserProfile? userProfile = await _userProfileRepo.GetByEmailAsync(email);
             if (userProfile != null)
@@ -168,9 +164,9 @@ namespace Medical.BLL.Services
             });
         }
 
-        public async Task<bool> IsLicenseOwnerAsync(string licenseId, string ownerId)
+        public async Task<Result<bool>> IsLicenseOwnerAsync(string licenseId, string ownerId)
         {
-            return await _licenseRepo.LicenseExistsForUserAsync(licenseId, ownerId);
+            return Result<bool>.Success(await _licenseRepo.LicenseExistsForUserAsync(licenseId, ownerId));
         }
     }
 }
