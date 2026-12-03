@@ -5,6 +5,8 @@ using Medical.PL.ViewModels.License;
 using Microsoft.AspNetCore.Authorization;
 using Medical.BLL.ResultModels.License;
 using Medical.BLL.Common;
+using Medical.BLL.DTOs.License;
+using Medical.PL.Mappers;
 using System.ComponentModel;
 
 namespace Medical.PL.Controllers
@@ -34,7 +36,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            List<LicenseListViewModel> models = await _userProfileServices.GetUserLicensesAsync(userId);
+            List<LicenseListViewModel> models = (await _userProfileServices.GetUserLicensesAsync(userId)).Select(x => x.ToViewModel()).ToList();
 
             return View("List", models);
         }
@@ -68,7 +70,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Details", "UserLicense", new {licenseId}); // // redirect not just view (db failures require resending the request)
             }
 
-            LicenseDetailsViewModel model = result.Model;
+            LicenseDetailsViewModel model = result.Model.ToViewModel();
             return View("Details", model);
         }
 
@@ -135,7 +137,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Edit", "UserLicense", new {licenseId}); // // redirect not just view (db failures require resending the request)
             }
 
-            LicenseEditViewModel model = result.Model;
+            LicenseEditViewModel model = result.Model.ToViewModel();
             return View("Edit", model);
         }
 
@@ -156,7 +158,7 @@ namespace Medical.PL.Controllers
                 return View("Edit", model);
             }
 
-            LicenseEditResult result = await _licenseServices.UpdateAsync(model, licenseId, userId, cancellationToken);
+            LicenseEditResult result = await _licenseServices.UpdateAsync(model.ToDto(), licenseId, userId, cancellationToken);
 
             if (!result.IsCompleted)
             {
