@@ -14,6 +14,7 @@ using Medical.DAL.Repositories;
 using Medical.BLL.Services.Interfaces;
 using Medical.BLL.Services.Implementations;
 using Medical.BLL.Infrastructure.Email;
+using Medical.BLL.Services;
 using Medical.BLL.Infrastructure.Cache.Implementations;
 using Medical.BLL.Infrastructure.Lock.Implementations;
 using Medical.BLL.Infrastructure.Lock.Interfaces;
