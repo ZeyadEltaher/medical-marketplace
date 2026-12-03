@@ -4,6 +4,7 @@ using Medical.BLL.Infrastructure.Lock.Interfaces;
 using Medical.BLL.Services;
 using Medical.DAL.Constants;
 using Medical.DAL.Entities;
+using Medical.DAL.Identity;
 using Medical.DAL.Repository;
 using Medical.DAL.Repositories;
 using Microsoft.EntityFrameworkCore;
