@@ -120,7 +120,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            List<RequestListViewModel> models = (await _requestServices.ListSentRequestsAsync(userId)).Select(x => x.ToViewModel()).ToList();
+            List<RequestListViewModel> models = (await _requestServices.ListSentRequestsAsync(userId)).Data!.Select(x => x.ToViewModel()).ToList();
 
             return View("ListSentRequests", models);
         }
@@ -136,7 +136,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            List<RequestListViewModel> models = (await _requestServices.ListSentRequestsAsync(userId, RequestStatus.Cancelled)).Select(x => x.ToViewModel()).ToList();
+            List<RequestListViewModel> models = (await _requestServices.ListSentRequestsAsync(userId, RequestStatus.Cancelled)).Data!.Select(x => x.ToViewModel()).ToList();
 
             return View("ListSentRequests", models);
         }
@@ -152,7 +152,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            List<RequestListViewModel> models = (await _requestServices.ListSentRequestsAsync(userId, RequestStatus.Pending)).Select(x => x.ToViewModel()).ToList();
+            List<RequestListViewModel> models = (await _requestServices.ListSentRequestsAsync(userId, RequestStatus.Pending)).Data!.Select(x => x.ToViewModel()).ToList();
 
             return View("ListSentRequests", models);
         }
@@ -168,7 +168,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            List<RequestListViewModel> models = (await _requestServices.ListSentRequestsAsync(userId, RequestStatus.Approved)).Select(x => x.ToViewModel()).ToList();
+            List<RequestListViewModel> models = (await _requestServices.ListSentRequestsAsync(userId, RequestStatus.Approved)).Data!.Select(x => x.ToViewModel()).ToList();
 
             return View("ListSentRequests", models);
         }
@@ -184,7 +184,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            List<RequestListViewModel> models = (await _requestServices.ListSentRequestsAsync(userId, RequestStatus.Rejected)).Select(x => x.ToViewModel()).ToList();
+            List<RequestListViewModel> models = (await _requestServices.ListSentRequestsAsync(userId, RequestStatus.Rejected)).Data!.Select(x => x.ToViewModel()).ToList();
 
             return View("ListSentRequests", models);
         }
@@ -245,7 +245,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            List<RequestListViewModel> models = (await _requestServices.ListReceivedRequestsAsync(userId)).Select(x => x.ToViewModel()).ToList();
+            List<RequestListViewModel> models = (await _requestServices.ListReceivedRequestsAsync(userId)).Data!.Select(x => x.ToViewModel()).ToList();
 
             return View("ListReceivedRequests", models);
         }
@@ -261,7 +261,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            List<RequestListViewModel> models = (await _requestServices.ListReceivedRequestsAsync(userId, RequestStatus.Approved)).Select(x => x.ToViewModel()).ToList();
+            List<RequestListViewModel> models = (await _requestServices.ListReceivedRequestsAsync(userId, RequestStatus.Approved)).Data!.Select(x => x.ToViewModel()).ToList();
 
             return View("ListReceivedRequests", models);
         }
@@ -277,7 +277,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            List<RequestListViewModel> models = (await _requestServices.ListReceivedRequestsAsync(userId, RequestStatus.Rejected)).Select(x => x.ToViewModel()).ToList();
+            List<RequestListViewModel> models = (await _requestServices.ListReceivedRequestsAsync(userId, RequestStatus.Rejected)).Data!.Select(x => x.ToViewModel()).ToList();
 
             return View("ListReceivedRequests", models);
         }
@@ -293,7 +293,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            List<RequestListViewModel> models = (await _requestServices.ListReceivedRequestsAsync(userId, RequestStatus.Pending)).Select(x => x.ToViewModel()).ToList();
+            List<RequestListViewModel> models = (await _requestServices.ListReceivedRequestsAsync(userId, RequestStatus.Pending)).Data!.Select(x => x.ToViewModel()).ToList();
 
             return View("ListReceivedRequests", models);
         }

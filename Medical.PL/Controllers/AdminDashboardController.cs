@@ -32,7 +32,7 @@ namespace Medical.PL.Controllers
         [Route("users")]
         public async Task<IActionResult> ListUsers() 
         {
-            List<UserListViewModel> models = (await _dashboardServices.ListUsersAsync()).Select(x => x.ToViewModel()).ToList();
+            List<UserListViewModel> models = (await _dashboardServices.ListUsersAsync()).Data!.Select(x => x.ToViewModel()).ToList();
             return View("ListUsers", models);
         }
 
@@ -43,7 +43,7 @@ namespace Medical.PL.Controllers
             ViewBag.IsAdmin = true;
             ViewBag.IsPending = false;
 
-            List<LicenseListViewModel> models = (await _licenseServices.GetAllAsync()).Select(x => x.ToViewModel()).ToList();
+            List<LicenseListViewModel> models = (await _licenseServices.GetAllAsync()).Data!.Select(x => x.ToViewModel()).ToList();
             return View("ListLicenses", models);
         }
 
@@ -161,7 +161,7 @@ namespace Medical.PL.Controllers
         {
             ViewBag.IsAdmin = true;
             ViewBag.IsPending = true;
-            List<LicenseListViewModel> models = (await _licenseServices.GetPendingLicensesAsync()).Select(x => x.ToViewModel()).ToList();
+            List<LicenseListViewModel> models = (await _licenseServices.GetPendingLicensesAsync()).Data!.Select(x => x.ToViewModel()).ToList();
             return View("ListLicenses", models);
         }
 
@@ -172,7 +172,7 @@ namespace Medical.PL.Controllers
             ViewBag.IsAdmin = true;
             ViewBag.IsApproved = true;
 
-            List<LicenseListViewModel> models = (await _licenseServices.GetApprovedLicensesAsync()).Select(x => x.ToViewModel()).ToList();
+            List<LicenseListViewModel> models = (await _licenseServices.GetApprovedLicensesAsync()).Data!.Select(x => x.ToViewModel()).ToList();
             return View("ListLicenses", models);
         }
 
@@ -183,7 +183,7 @@ namespace Medical.PL.Controllers
             ViewBag.IsAdmin = true;
             ViewBag.IsRejected = true;
             
-            List<LicenseListViewModel> models = (await _licenseServices.GetRejectedLicensesAsync()).Select(x => x.ToViewModel()).ToList();
+            List<LicenseListViewModel> models = (await _licenseServices.GetRejectedLicensesAsync()).Data!.Select(x => x.ToViewModel()).ToList();
             return View("ListLicenses", models);
         }
     } 

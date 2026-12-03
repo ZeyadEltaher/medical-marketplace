@@ -27,7 +27,7 @@ namespace Medical.PL.Controllers
         [Route("")]
         public async Task<IActionResult> List()
         {
-            List<LicenseListViewModel> models = (await _licenseServices.GetApprovedLicensesAsync()).Select(x => x.ToViewModel()).ToList();
+            List<LicenseListViewModel> models = (await _licenseServices.GetApprovedLicensesAsync()).Data!.Select(x => x.ToViewModel()).ToList();
             return View("List", models);
         }
 
@@ -60,7 +60,7 @@ namespace Medical.PL.Controllers
         [Route("{licenseId}/owner")]
         public async Task<IActionResult> ViewOwner(string licenseId)
         {
-            LicenseOwnerViewModel? model = (await _licenseServices.GetLicenseOwnerAsync(licenseId))?.ToViewModel();
+            LicenseOwnerViewModel? model = (await _licenseServices.GetLicenseOwnerAsync(licenseId)).Data?.ToViewModel();
             return View("ViewOwner", model);
         }
 
@@ -68,7 +68,7 @@ namespace Medical.PL.Controllers
         [Route("create")]
         public async Task<IActionResult> Create(string? modelId)
         {
-            List<string> productsNames = await _licenseServices.GetProductNamesAsync();
+            List<string> productsNames = (await _licenseServices.GetProductNamesAsync()).Data ?? [];
             LicenseCreateViewModel model = new();
 
             if (!string.IsNullOrEmpty(modelId))
@@ -112,7 +112,7 @@ namespace Medical.PL.Controllers
                         ModelState.AddModelError(refreshResult.ErrorKey, refreshResult.ErrorMessage);
                     }
                 }
-                model.ProductsNames = await _licenseServices.GetProductNamesAsync();
+                model.ProductsNames = (await _licenseServices.GetProductNamesAsync()).Data ?? [];
                 return View("Create", model);
             }
 
