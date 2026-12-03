@@ -1,4 +1,5 @@
-﻿using Medical.BLL.ResultModels.Account;
+﻿using Medical.BLL.Results;
+using Medical.BLL.DTOs.Account;
 using Medical.BLL.Services;
 using Medical.PL.ViewModels.Account;
 using Medical.PL.Attributes;
@@ -79,7 +80,7 @@ namespace Medical.PL.Controllers
                 return View("Register", model);
             }
 
-            RegisterResult registerResult = await _accountServices.RegisterAsync(model.ToDto(), cancellationToken);
+            Result<RegisterDto> registerResult = await _accountServices.RegisterAsync(model.ToDto(), cancellationToken);
 
             if (!registerResult.IsSuccess)
             {
@@ -94,8 +95,8 @@ namespace Medical.PL.Controllers
                 return View("Register", model);
             }
 
-            string userId = registerResult.UserId;
-            string token = registerResult.Token;
+            string userId = registerResult.Data!.UserId;
+            string token = registerResult.Data!.Token;
             string? confirmationLink = Url.Action
             (
                 "ConfirmEmail",
@@ -180,7 +181,7 @@ namespace Medical.PL.Controllers
                 return View("Login", model);
             }
 
-            LoginResult loginResult = await _accountServices.LoginAsync(model.ToDto());
+            Result loginResult = await _accountServices.LoginAsync(model.ToDto());
 
             if (!loginResult.IsSuccess)
             {
@@ -218,7 +219,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("Login", "Account", new {returnUrl});
             }
 
-            ExternalLoginResult result = await _accountServices.ExternalLoginCallbackAsync(cancellationToken);
+            Result result = await _accountServices.ExternalLoginCallbackAsync(cancellationToken);
 
             if (!result.IsSuccess)
             {
@@ -307,7 +308,7 @@ namespace Medical.PL.Controllers
                 return View("ChangePassword", model);
             }
 
-            ChangePasswordResult result = await _accountServices.ChangePasswordAsync(id, model.ToDto());
+            Result result = await _accountServices.ChangePasswordAsync(id, model.ToDto());
 
             if (!result.IsSuccess)
             {
