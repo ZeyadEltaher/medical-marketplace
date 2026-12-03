@@ -8,6 +8,7 @@ using Medical.DAL.Identity;
 using Medical.BLL.ResultModels.License;
 using Medical.BLL.Common;
 using Medical.BLL.ResultModels.AdminDashboardd;
+using Medical.PL.Mappers;
 
 namespace Medical.PL.Controllers 
 {
@@ -29,7 +30,7 @@ namespace Medical.PL.Controllers
         [Route("users")]
         public async Task<IActionResult> ListUsers() 
         {
-            List<UserListViewModel> models = await _dashboardServices.ListUsersAsync();
+            List<UserListViewModel> models = (await _dashboardServices.ListUsersAsync()).Select(x => x.ToViewModel()).ToList();
             return View("ListUsers", models);
         }
 
@@ -40,7 +41,7 @@ namespace Medical.PL.Controllers
             ViewBag.IsAdmin = true;
             ViewBag.IsPending = false;
 
-            List<LicenseListViewModel> models = await _licenseServices.GetAllAsync();
+            List<LicenseListViewModel> models = (await _licenseServices.GetAllAsync()).Select(x => x.ToViewModel()).ToList();
             return View("ListLicenses", models);
         }
 
@@ -65,7 +66,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("ViewUser", "AdminDashboard", new {userId}); // // redirect not just view (db failures require resending the request)
             }
 
-            UserDetailsViewModel model = result.Model;
+            UserDetailsViewModel model = result.Model.ToViewModel();
 
             return View("ViewUser", model);
         }
@@ -93,7 +94,7 @@ namespace Medical.PL.Controllers
                 return RedirectToAction("ViewLicense", "AdminDashboard", new {licenseId}); // // redirect not just view (db failures require resending the request)
             }
 
-            LicenseDetailsViewModel model = result.Model;
+            LicenseDetailsViewModel model = result.Model.ToViewModel();
 
             return View("ViewLicense", model);
         }
@@ -158,7 +159,7 @@ namespace Medical.PL.Controllers
         {
             ViewBag.IsAdmin = true;
             ViewBag.IsPending = true;
-            List<LicenseListViewModel> models = await _licenseServices.GetPendingLicensesAsync();
+            List<LicenseListViewModel> models = (await _licenseServices.GetPendingLicensesAsync()).Select(x => x.ToViewModel()).ToList();
             return View("ListLicenses", models);
         }
 
@@ -169,7 +170,7 @@ namespace Medical.PL.Controllers
             ViewBag.IsAdmin = true;
             ViewBag.IsApproved = true;
 
-            List<LicenseListViewModel> models = await _licenseServices.GetApprovedLicensesAsync();
+            List<LicenseListViewModel> models = (await _licenseServices.GetApprovedLicensesAsync()).Select(x => x.ToViewModel()).ToList();
             return View("ListLicenses", models);
         }
 
@@ -180,7 +181,7 @@ namespace Medical.PL.Controllers
             ViewBag.IsAdmin = true;
             ViewBag.IsRejected = true;
             
-            List<LicenseListViewModel> models = await _licenseServices.GetRejectedLicensesAsync();
+            List<LicenseListViewModel> models = (await _licenseServices.GetRejectedLicensesAsync()).Select(x => x.ToViewModel()).ToList();
             return View("ListLicenses", models);
         }
     } 
