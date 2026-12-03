@@ -15,10 +15,9 @@ internal sealed class FakeSignInManager : SignInManager<ApplicationUser>
             userManager,
             new HttpContextAccessor(),
             Mock.Of<IUserClaimsPrincipalFactory<ApplicationUser>>(),
-            Options.Create(new IdentityOptions()),
+            Microsoft.Extensions.Options.Options.Create(new IdentityOptions()),
             NullLogger<SignInManager<ApplicationUser>>.Instance,
-            Mock.Of<IAuthenticationSchemeProvider>(),
-            Mock.Of<IUserConfirmation<ApplicationUser>>())
+            Mock.Of<IAuthenticationSchemeProvider>())
     {
     }
 
