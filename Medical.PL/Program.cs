@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Medical.PL.Options;
 using Medical.PL.Middlewares;
+using Medical.PL.Infrastructure.Files;
+using Medical.BLL.Infrastructure.Files;
 using Medical.DAL.Context;
 using Medical.DAL.Identity;
 using Medical.DAL.Repository;
@@ -117,6 +119,7 @@ builder.Services.ConfigureApplicationCookie(options => {
 
 
 builder.Services.AddScoped<IdentitySeeder>();
+builder.Services.AddScoped<ILicenseDocumentStorage, PhysicalLicenseDocumentStorage>();
 
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<ILicenseRepository, LicenseRepository>();
