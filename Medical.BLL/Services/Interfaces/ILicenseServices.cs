@@ -12,9 +12,9 @@ public interface ILicenseServices
     Task<Result<List<string>>> GetProductNamesAsync();
     Task<Result<LicenseOwnerDto>> GetLicenseOwnerAsync(string userName);
     Task<Result<List<LicenseListDto>>> GetAllAsync();
-    Task<List<LicenseListDto>> GetPendingLicensesAsync();
-    Task<List<LicenseListDto>> GetApprovedLicensesAsync();
-    Task<List<LicenseListDto>> GetRejectedLicensesAsync();
+    Task<Result<List<LicenseListDto>>> GetPendingLicensesAsync();
+    Task<Result<List<LicenseListDto>>> GetApprovedLicensesAsync();
+    Task<Result<List<LicenseListDto>>> GetRejectedLicensesAsync();
     Task<Result<LicenseDetailsDto>> GetLicenseDetailsModelAsync(string licenseId, string? userId = null, bool isAdmin = false);
     Task<Result<LicenseEditDto>> GetLicenseEditModelAsync(string licenseId, string? userId = null, bool isAdmin = false);
     Task<Result> CreateAsync(LicenseCreateDto model, string ownerId, CancellationToken cancellationToken);
