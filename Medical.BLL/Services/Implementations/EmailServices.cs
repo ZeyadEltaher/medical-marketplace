@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Mail;
 using Microsoft.Extensions.Configuration;
+using Medical.BLL.Results;
 
 namespace Medical.BLL.Services
 {
@@ -11,7 +12,7 @@ namespace Medical.BLL.Services
         {
             _configuration = configuration;
         }
-        public async Task SendEmailAsync(string to, string subject, string body)
+        public async Task<Result> SendEmailAsync(string to, string subject, string body)
         {
             using var message = new MailMessage();
 
@@ -30,6 +31,7 @@ namespace Medical.BLL.Services
             );
 
             await smtp.SendMailAsync(message);
+            return Result.Success();
         }
     }
 }
