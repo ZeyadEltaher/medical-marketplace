@@ -1,4 +1,4 @@
-name: .NET Build
+name: .NET Build & Business Regression Tests
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -30,4 +30,5 @@ jobs:
       - name: Build
         run: dotnet build Medical.slnx --configuration Release --no-restore
 
-# Builds the complete solution after architecture refactors.
+      - name: Run business logic regression tests
+        run: dotnet test Medical.BLL.Tests/Medical.BLL.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal"
