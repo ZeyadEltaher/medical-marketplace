@@ -3,7 +3,7 @@ using Medical.DAL.Entities;
 using Medical.DAL.Repositories;
 using Medical.DAL.Repository;
 using Medical.BLL.Common;
-using Medical.BLL.ResultModels.UserRequest;
+using Medical.BLL.Results;
 using Medical.BLL.DTOs.UserRequest;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -55,14 +55,14 @@ namespace Medical.BLL.Services
             return models;
         }
 
-        public async Task<RequestDetailsResult> ViewRequestAsync(string requestId, string userId)
+        public async Task<Result<RequestDetailsDto>> ViewRequestAsync(string requestId, string userId)
         {
             try
             {
                 LicenseTransferRequest? request = await _requestRepo.GetByIdAsync(requestId);
                 if (request == null)
                 {
-                    return RequestDetailsResult.Failure("Request wasn't found.", RequestFailureReason.RequestNotFound);
+                    return Result<RequestDetailsDto>.Failure("Request wasn't found.", RequestFailureReason.RequestNotFound);
                 }
 
                 bool isBuyer = request.BuyerUserId == userId;
@@ -71,11 +71,11 @@ namespace Medical.BLL.Services
                 bool isAuth = isSeller || isBuyer;
                 if (!isAuth)
                 {
-                    return RequestDetailsResult.Failure("You don't have the right to see this request.", RequestFailureReason.Unauthorized);
+                    return Result<RequestDetailsDto>.Failure("You don't have the right to see this request.", RequestFailureReason.Unauthorized);
                 }
 
                 RequestDetailsDto model = request.ToRequestDetailsDto();
-                return RequestDetailsResult.Success(model, isSeller, isBuyer);
+                return Result<RequestDetailsDto>.Success(model, isSeller: isSeller, isBuyer: isBuyer);
             }
 
             catch (Exception ex)
@@ -88,11 +88,11 @@ namespace Medical.BLL.Services
                     userId
                 );
 
-                return RequestDetailsResult.Failure("Something went wrong while retrieving the request. Please try again later.");
+                return Result<RequestDetailsDto>.Failure("Something went wrong while retrieving the request. Please try again later.");
             }
         }
 
-        public async Task<RequestSendResult> SendRequestAsync(string licenseId, string userId, CancellationToken cancellationToken)
+        public async Task<Result> SendRequestAsync(string licenseId, string userId, CancellationToken cancellationToken)
         {
             await using var requestLock = await _lockProvider.TryAcquireAsync(
                 $"request:license:{licenseId}:buyer:{userId}",
@@ -102,32 +102,32 @@ namespace Medical.BLL.Services
                 cancellationToken);
 
             if (requestLock is null)
-                return RequestSendResult.Failure("Another request submission is currently in progress. Please wait.");
+                return Result.Failure("Another request submission is currently in progress. Please wait.");
 
             try
             {
                 License? license = await _licenseRepo.GetByIdAsync(licenseId);
                 if (license == null)
                 {
-                    return RequestSendResult.Failure("License wasn't found.", RequestFailureReason.LicenseNotFound);
+                    return Result.Failure("License wasn't found.", RequestFailureReason.LicenseNotFound);
                 }
 
                 bool isOwner = license.OwnerId == userId;
                 if (isOwner)
                 {
-                    return RequestSendResult.Failure("You can't send a request to your own license.", RequestFailureReason.Unauthorized);
+                    return Result.Failure("You can't send a request to your own license.", RequestFailureReason.Unauthorized);
                 }
 
                 bool isApproved = license.LicenseStatus == LicenseStatus.Approved;
                 if (!isApproved)
                 {
-                    return RequestSendResult.Failure("This license is not available for transfer.", RequestFailureReason.LicenseNotApproved);
+                    return Result.Failure("This license is not available for transfer.", RequestFailureReason.LicenseNotApproved);
                 }
 
                 LicenseTransferRequest? alreadySentRequest = await _requestRepo.GetLicensePendingRequestForBuyerAsync(licenseId, userId);
                 if (alreadySentRequest != null)
                 {
-                    return RequestSendResult.Failure("You have already sent a request for this license.", RequestFailureReason.RequestAlreadySent, alreadySentRequest.Id);
+                    return Result.Failure("You have already sent a request for this license.", RequestFailureReason.RequestAlreadySent, requestId: alreadySentRequest.Id);
                 }
 
                 LicenseTransferRequest request = license.ToTransferRequest(userId);
@@ -135,10 +135,10 @@ namespace Medical.BLL.Services
                 int entries = await _requestRepo.RequestAsync(request);
                 if (entries < 1)
                 {
-                    return RequestSendResult.Failure("Something happened while sending the request. Please try again later.");
+                    return Result.Failure("Something happened while sending the request. Please try again later.");
                 }
 
-                return RequestSendResult.Success("Request was sent successfully.");
+                return Result.Success("Request was sent successfully.");
             }
 
             catch (DbUpdateException ex)
@@ -151,11 +151,11 @@ namespace Medical.BLL.Services
                     userId
                 );
 
-                return RequestSendResult.Failure("Something went wrong while sending the request. Please try again later.");
+                return Result.Failure("Something went wrong while sending the request. Please try again later.");
             }
         }
 
-        public async Task<RequestApproveResult> ApproveRequestAsync(string requestId, string userId, CancellationToken cancellationToken)
+        public async Task<Result> ApproveRequestAsync(string requestId, string userId, CancellationToken cancellationToken)
         {
             await using var requestLock = await _lockProvider.TryAcquireAsync(
                 $"request:id:{requestId}",
@@ -165,35 +165,35 @@ namespace Medical.BLL.Services
                 cancellationToken);
 
             if (requestLock is null)
-                return RequestApproveResult.Failure("This request is currently being processed. Please try again.");
+                return Result.Failure("This request is currently being processed. Please try again.");
 
             try
             {
                 LicenseTransferRequest? request = await _requestRepo.GetByIdForApprovalAsync(requestId);
                 if (request == null)
                 {
-                    return RequestApproveResult.Failure("Request wasn't found.", RequestFailureReason.RequestNotFound);
+                    return Result.Failure("Request wasn't found.", RequestFailureReason.RequestNotFound);
                 }
 
                 bool isSeller = request.SellerUserId == userId;
                 if (!isSeller)
                 {
-                    return RequestApproveResult.Failure("You don't have the right to approve this request.", RequestFailureReason.Unauthorized);
+                    return Result.Failure("You don't have the right to approve this request.", RequestFailureReason.Unauthorized);
                 }
 
                 bool isPending = request.Status == RequestStatus.Pending;
                 if (!isPending)
                 {
-                    return RequestApproveResult.Failure("This request cannot be approved anymore.", RequestFailureReason.RequestNotPending);
+                    return Result.Failure("This request cannot be approved anymore.", RequestFailureReason.RequestNotPending);
                 }
 
                 int entries = await _requestRepo.ApproveAsync(request);
                 if (entries < 1)
                 {
-                    return RequestApproveResult.Failure("Something happened while approving the request. Please try again later.");
+                    return Result.Failure("Something happened while approving the request. Please try again later.");
                 }
 
-                return RequestApproveResult.Success("Request was approved successfully.");
+                return Result.Success("Request was approved successfully.");
             }
 
             catch (DbUpdateException ex)
@@ -206,11 +206,11 @@ namespace Medical.BLL.Services
                     userId
                 );
 
-                return RequestApproveResult.Failure("Something went wrong while approving the request. Please try again later.");
+                return Result.Failure("Something went wrong while approving the request. Please try again later.");
             }
         }
 
-        public async Task<RequestRejectResult> RejectRequestAsync(string requestId, string userId, CancellationToken cancellationToken)
+        public async Task<Result> RejectRequestAsync(string requestId, string userId, CancellationToken cancellationToken)
         {
             await using var requestLock = await _lockProvider.TryAcquireAsync(
                 $"request:id:{requestId}",
@@ -220,35 +220,35 @@ namespace Medical.BLL.Services
                 cancellationToken);
 
             if (requestLock is null)
-                return RequestRejectResult.Failure("This request is currently being processed. Please try again.");
+                return Result.Failure("This request is currently being processed. Please try again.");
 
             try
             {
                 LicenseTransferRequest? request = await _requestRepo.GetByIdAsync(requestId);
                 if (request == null)
                 {
-                    return RequestRejectResult.Failure("Request wasn't found.", RequestFailureReason.RequestNotFound);
+                    return Result.Failure("Request wasn't found.", RequestFailureReason.RequestNotFound);
                 }
 
                 bool isSeller = request.SellerUserId == userId;
                 if (!isSeller)
                 {
-                    return RequestRejectResult.Failure("You don't have the right to reject this request.", RequestFailureReason.Unauthorized);
+                    return Result.Failure("You don't have the right to reject this request.", RequestFailureReason.Unauthorized);
                 }
 
                 bool isPending = request.Status == DAL.Constants.RequestStatus.Pending;
                 if (!isPending)
                 {
-                    return RequestRejectResult.Failure("This request cannot be rejected anymore.", RequestFailureReason.RequestNotPending);
+                    return Result.Failure("This request cannot be rejected anymore.", RequestFailureReason.RequestNotPending);
                 }
 
                 int entries = await _requestRepo.RejectAsync(request);
                 if (entries < 1)
                 {
-                    return RequestRejectResult.Failure("Something happened while rejecting the request. Please try again later.");
+                    return Result.Failure("Something happened while rejecting the request. Please try again later.");
                 }
 
-                return RequestRejectResult.Success("Request was rejected successfully.");
+                return Result.Success("Request was rejected successfully.");
             }
 
             catch (DbUpdateException ex)
@@ -261,11 +261,11 @@ namespace Medical.BLL.Services
                     userId
                 );
 
-                return RequestRejectResult.Failure("Something went wrong while rejecting the request. Please try again later.");
+                return Result.Failure("Something went wrong while rejecting the request. Please try again later.");
             }
         }
 
-        public async Task<RequestCancelResult> CancelRequestAsync(string requestId, string userId, CancellationToken cancellationToken)
+        public async Task<Result> CancelRequestAsync(string requestId, string userId, CancellationToken cancellationToken)
         {
             await using var requestLock = await _lockProvider.TryAcquireAsync(
                 $"request:id:{requestId}",
@@ -275,35 +275,35 @@ namespace Medical.BLL.Services
                 cancellationToken);
 
             if (requestLock is null)
-                return RequestCancelResult.Failure("This request is currently being processed. Please try again.");
+                return Result.Failure("This request is currently being processed. Please try again.");
 
             try
             {
                 LicenseTransferRequest? request = await _requestRepo.GetByIdAsync(requestId);
                 if (request == null)
                 {
-                    return RequestCancelResult.Failure("Request wasn't found.", RequestFailureReason.RequestNotFound);
+                    return Result.Failure("Request wasn't found.", RequestFailureReason.RequestNotFound);
                 }
 
                 bool isBuyer = request.BuyerUserId == userId;
                 if (!isBuyer)
                 {
-                    return RequestCancelResult.Failure("You don't have the right to cancel this request.", RequestFailureReason.Unauthorized);
+                    return Result.Failure("You don't have the right to cancel this request.", RequestFailureReason.Unauthorized);
                 }
 
                 bool isPending = request.Status == DAL.Constants.RequestStatus.Pending;
                 if (!isPending)
                 {
-                    return RequestCancelResult.Failure("This request cannot be cancelled anymore.", RequestFailureReason.RequestNotPending);
+                    return Result.Failure("This request cannot be cancelled anymore.", RequestFailureReason.RequestNotPending);
                 }
 
                 int entries = await _requestRepo.CancelAsync(request);
                 if (entries < 1)
                 {
-                    return RequestCancelResult.Failure("Something happened while cancelling the request. Please try again later.");
+                    return Result.Failure("Something happened while cancelling the request. Please try again later.");
                 }
 
-                return RequestCancelResult.Success("Request was cancelled successfully.");
+                return Result.Success("Request was cancelled successfully.");
             }
 
             catch (DbUpdateException ex)
@@ -316,7 +316,7 @@ namespace Medical.BLL.Services
                     userId
                 );
 
-                return RequestCancelResult.Failure("Something went wrong while cancelling the request. Please try again later.");
+                return Result.Failure("Something went wrong while cancelling the request. Please try again later.");
             }
         }
     }
